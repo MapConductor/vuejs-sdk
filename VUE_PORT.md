@@ -120,7 +120,18 @@ vue-for-<sdk>          js-for-<sdk> + Vue の View と composable だけ
        （パス一覧は diff で一致）。地図はハイドレーション後だけ起動、プロバイダパッケージはサーバ側で読まない。
        `scripts/smoke-ssr.mjs` でハイドレーション不一致が無いことを確認。**デプロイ設定（firebase.json / CI）は未作成**。
        `vite preview` は事前生成ページを配信しない（SPA フォールバック）ので、確認は cleanUrls 相当の静的サーバで行う。
-- [ ] 4. 拡張パッケージ（marker-clustering → geojson / kml / heatmap → icons → vectortile / pmtiles）
+- [x] 4a. 拡張パッケージの Vue 側（2026-12-13）: js-geojson / js-kml / js-heatmap / js-marker-clustering /
+       js-vectortile / js-pmtiles（React 部分以外を byte 一致で移動）と vue-* 6 本、アイコンは js-icons /
+       -jp / -us / -weather（React 依存が元から無い。依存名だけ js-icons に）。GitHub 公開、vuejs-sdk に submodule。
+       拡張に依存する 10 ページも移植し、React 版と画素比較（差 0〜0.6、TomTom はラベル配置で約 5.7）。
+       js-vectorstyle は react-sdk と同じく submodule で持つ（npm 版を Vite が事前バンドルすると wasm の
+       URL が壊れ、vector-tile / style-adjustments が動かなかった）。
+- [ ] 4b. react-* 10 本を js-* に切り替える（providers と同じ手順、PR）。
+- [ ] 4c. **未決**: core はカメラ変化をオーバーレイのコントローラへ移動終了時にしか配らない
+       （`notifyCameraMoveEnd` のみ）。React は移動中もビュー全体の再描画で拡張の effect が回るので困らないが、
+       Vue では heatmap のタイルが古いズームで描かれた（vue-heatmap にキャッシュキーを変える回避策あり）、
+       marker-clustering は移動終了時にしか組み直さない。core で移動中も配るか、js-sdk-vue のコンテキストに
+       カメラを載せるかを決める。
 - [ ] 5. 「当面の重複」を `js-sdk-core` へ移す
 - [ ] 6. smoke を Vue サンプルにも広げる、docs サイト（new-design/）に Vue のサンプルを足す
 
@@ -142,6 +153,9 @@ vue-for-<sdk>          js-for-<sdk> + Vue の View と composable だけ
 - **解決済み（2026-12-13、js-sdk-core#60・js-for-* 各 #1・react-for-openlayers#29・react-sdk#119）**:
   デザイン変更の通知（core の `setMapDesignTypeChangeListener` / `notifyMapDesignTypeChanged`、全 vue-for-* が購読）、
   MapTiler / HERE の `onMapLoaded`、OpenLayers の holder が初回描画前に投げる件（null を返す）。
+- **Vite の依存スキャンは .vue 内のテンプレートリテラルの import 文も拾う**: Hello Map のコード例
+  （react-for-maplibre など）を本物の import と誤認して事前バンドル全体を飛ばし、初回読み込みが
+  「504 Outdated Optimize Dep」になっていた。コード例は .ts に置く。
 - **react-sdk の tsup ビルドは型エラーでも通る**（react-for-openlayers で確認）。CI に `tsc --noEmit` が要る。
 - **localhost では下地を確認できないキー**: Google Maps（RefererNotAllowedMapError）、Azure Maps（403）、
   MapKit（401。許可オリジンは別ドメイン）。React 版の example も同じ。

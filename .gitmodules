@@ -109,3 +109,64 @@
 [submodule "vue-for-tomtom"]
 	path = vue-for-tomtom
 	url = git@github.com:MapConductor/vue-for-tomtom.git
+[submodule "js-vectorstyle"]
+	path = js-vectorstyle
+	url = git@github.com:mapconductor/js-vectorstyle.git
+[submodule "js-geojson"]
+	path = js-geojson
+	url = git@github.com:MapConductor/js-geojson.git
+	branch = develop
+[submodule "vue-geojson"]
+	path = vue-geojson
+	url = git@github.com:MapConductor/vue-geojson.git
+[submodule "js-kml"]
+	path = js-kml
+	url = git@github.com:MapConductor/js-kml.git
+	branch = develop
+[submodule "vue-kml"]
+	path = vue-kml
+	url = git@github.com:MapConductor/vue-kml.git
+[submodule "js-heatmap"]
+	path = js-heatmap
+	url = git@github.com:MapConductor/js-heatmap.git
+	branch = develop
+[submodule "vue-heatmap"]
+	path = vue-heatmap
+	url = git@github.com:MapConductor/vue-heatmap.git
+[submodule "js-marker-clustering"]
+	path = js-marker-clustering
+	url = git@github.com:MapConductor/js-marker-clustering.git
+	branch = develop
+[submodule "vue-marker-clustering"]
+	path = vue-marker-clustering
+	url = git@github.com:MapConductor/vue-marker-clustering.git
+[submodule "js-vectortile"]
+	path = js-vectortile
+	url = git@github.com:MapConductor/js-vectortile.git
+	branch = develop
+[submodule "vue-vectortile"]
+	path = vue-vectortile
+	url = git@github.com:MapConductor/vue-vectortile.git
+[submodule "js-pmtiles"]
+	path = js-pmtiles
+	url = git@github.com:MapConductor/js-pmtiles.git
+	branch = develop
+[submodule "vue-pmtiles"]
+	path = vue-pmtiles
+	url = git@github.com:MapConductor/vue-pmtiles.git
+[submodule "js-icons"]
+	path = js-icons
+	url = git@github.com:MapConductor/js-icons.git
+	branch = develop
+[submodule "js-icons-jp"]
+	path = js-icons-jp
+	url = git@github.com:MapConductor/js-icons-jp.git
+	branch = develop
+[submodule "js-icons-us"]
+	path = js-icons-us
+	url = git@github.com:MapConductor/js-icons-us.git
+	branch = develop
+[submodule "js-icons-weather"]
+	path = js-icons-weather
+	url = git@github.com:MapConductor/js-icons-weather.git
+	branch = develop

@@ -10,9 +10,8 @@ import {
   type MarkerIcon,
   type MarkerState,
 } from '@mapconductor/js-sdk-core';
-// Framework-free marker icons. There is no Vue-named package yet; react-icons
-// depends only on js-sdk-core (see the port report).
-import { CircleIcon, FlagIcon, PhotoCardPinIcon, RightTailInfoBubbleIcon, RoundInfoBubbleIcon, RoundedSquarePinIcon, TeardropPinIcon, ThumbnailPinIcon } from '@mapconductor/react-icons';
+// Framework-free marker icons: there is no vue-icons, Vue apps use js-icons directly.
+import { CircleIcon, FlagIcon, PhotoCardPinIcon, RightTailInfoBubbleIcon, RoundInfoBubbleIcon, RoundedSquarePinIcon, TeardropPinIcon, ThumbnailPinIcon } from '@mapconductor/js-icons';
 import { InfoBubble, Markers } from '@mapconductor/js-sdk-vue';
 import MapViewContainer from '../../../MapViewContainer.vue';
 import LoadingOverlay from '../../../components/LoadingOverlay.vue';

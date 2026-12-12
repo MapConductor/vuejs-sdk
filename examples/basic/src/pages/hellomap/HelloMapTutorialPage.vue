@@ -3,125 +3,14 @@ import { computed } from 'vue';
 import HighlightedCode from '../../components/HighlightedCode.vue';
 import { useSampleI18n } from '../../samples/i18n';
 import HelloMapDemo from './HelloMapDemo.vue';
+import { STEP1_CODE, STEP2_CODE, STEP3_CODE, STEP5_CODE, step4Code as step4CodeFor } from './helloMapTutorialCode';
 
 // The React example's HelloMapTutorialPage, texts and code unchanged (the
 // tutorial still teaches the React SDK; a Vue version of the steps is a
 // content decision, not part of the port).
 const { t } = useSampleI18n();
 
-const STEP1_CODE = `npm create vite@latest hello-map -- --template react-ts
-cd hello-map
-npm install
-npm run dev`;
-
-const STEP2_CODE = `npm install @mapconductor/react-for-maplibre`;
-
-const STEP3_CODE = `import {
-  MapLibreDesign,
-  MapLibreMapView,
-  useMapLibreViewState,
-} from '@mapconductor/react-for-maplibre';
-import '@mapconductor/react-for-maplibre/style.css';
-import { createGeoPoint, createMapCameraPosition } from '@mapconductor/js-sdk-core';
-
-const TOKYO = createGeoPoint({ latitude: 35.6812, longitude: 139.7671 });
-const INITIAL_CAMERA = createMapCameraPosition({ position: TOKYO, zoom: 14 });
-
-export default function App() {
-  const mapViewState = useMapLibreViewState({
-    mapDesignType: MapLibreDesign.OsmBright,
-    cameraPosition: INITIAL_CAMERA,
-  });
-
-  return (
-    <div style={{ width: '100vw', height: '100vh' }}>
-      <MapLibreMapView state={mapViewState} />
-    </div>
-  );
-}`;
-
-const step4Code = computed(() => `import { useMemo } from 'react';
-import { createMarkerState } from '@mapconductor/js-sdk-core';
-import { Marker } from '@mapconductor/js-sdk-react';
-
-// ${t(
-  {
-    en: '...inside App...',
-    ja: '...App の中...',
-    'es-419': '...dentro de App...',
-    de: '...innerhalb von App...',
-    th: '...ภายใน App...',
-    hi: '...App के अंदर...',
-  },
-)}
-const marker = useMemo(
-  () => createMarkerState({ id: 'hello', position: TOKYO }),
-  [],
-);
-
-// ${t(
-  {
-    en: '...inside return...',
-    ja: '...return の中...',
-    'es-419': '...dentro de return...',
-    de: '...innerhalb von return...',
-    th: '...ภายใน return...',
-    hi: '...return के अंदर...',
-  },
-)}
-<MapLibreMapView state={mapViewState}>
-  <Marker state={marker} />
-</MapLibreMapView>`);
-
-const STEP5_CODE = `import { useMemo, useState } from 'react';
-import {
-  MapLibreDesign,
-  MapLibreMapView,
-  useMapLibreViewState,
-} from '@mapconductor/react-for-maplibre';
-import '@mapconductor/react-for-maplibre/style.css';
-import {
-  createGeoPoint,
-  createMapCameraPosition,
-  createMarkerState,
-} from '@mapconductor/js-sdk-core';
-import { InfoBubble, Marker } from '@mapconductor/js-sdk-react';
-
-const TOKYO = createGeoPoint({ latitude: 35.6812, longitude: 139.7671 });
-const INITIAL_CAMERA = createMapCameraPosition({ position: TOKYO, zoom: 14 });
-
-export default function App() {
-  const mapViewState = useMapLibreViewState({
-    mapDesignType: MapLibreDesign.OsmBright,
-    cameraPosition: INITIAL_CAMERA,
-  });
-
-  const [selected, setSelected] = useState(false);
-
-  const marker = useMemo(
-    () => createMarkerState({
-      id: 'hello',
-      position: TOKYO,
-      onClick: () => setSelected(true),
-    }),
-    [],
-  );
-
-  return (
-    <div style={{ width: '100vw', height: '100vh' }}>
-      <MapLibreMapView state={mapViewState} onMapClick={() => setSelected(false)}>
-        <Marker state={marker} />
-        {selected && (
-          <InfoBubble marker={marker}>
-            <div style={{ padding: '8px 12px', fontWeight: 600 }}>
-              Hello, MapConductor
-            </div>
-          </InfoBubble>
-        )}
-      </MapLibreMapView>
-    </div>
-  );
-}`;
+const step4Code = computed(() => step4CodeFor(t));
 </script>
 
 <template>

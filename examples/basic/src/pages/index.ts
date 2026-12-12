@@ -32,6 +32,7 @@ export const PAGE_COMPONENTS: Partial<Record<string, () => Promise<{ default: Co
   'marker-label-position': () => import('./marker/labelposition/MarkerLabelPositionPage.vue'),
   'marker-animation': () => import('./marker/animation/MarkerAnimationPage.vue'),
   'post-office': () => import('./marker/postoffice/PostOfficePage.vue'),
+  'post-office-cluster': () => import('./marker/postofficecluster/PostOfficeClusterPage.vue'),
   'street-tree': () => import('./marker/streettree/StreetTreePage.vue'),
   'info-bubble-styled': () => import('./infobubble/StyledInfoBubblePage.vue'),
   'info-bubble-multiple': () => import('./infobubble/MultipleBubblesPage.vue'),
@@ -43,6 +44,15 @@ export const PAGE_COMPONENTS: Partial<Record<string, () => Promise<{ default: Co
   'boston-trees': () => import('./circle/boston/BostonTreesPage.vue'),
   'antenna-horizons': () => import('./circle/antennas/AntennaHorizonsPage.vue'),
   'threejs-object': () => import('./threejs/ThreeJsObjectPage.vue'),
+  'geojson-basic': () => import('./geojson/basic/BasicGeoJSONPage.vue'),
+  'geojson-layer': () => import('./geojson/layer/GeoJSONLayerPage.vue'),
+  'kml-layer': () => import('./kml/layer/KMLLayerPage.vue'),
+  'gbif-japan': () => import('./cloud/GbifBiodiversityPage.vue'),
+  'vector-tile': () => import('./vectortile/VectorTileLayerPage.vue'),
+  'plateau-buildings': () => import('./vectortile/PlateauBuildingsPage.vue'),
+  pmtiles: () => import('./pmtiles/PMTilesPage.vue'),
+  'style-adjustments': () => import('./vectorstyle/StyleAdjustmentsPage.vue'),
+  'heatmap-layer': () => import('./heatmaplayer/HeatmapLayerPage.vue'),
 };
 
 /** The page React falls back to (unknown page, or a page unavailable on the provider). */
