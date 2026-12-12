@@ -1,0 +1,6 @@
+[submodule "js-sdk-core"]
+	path = js-sdk-core
+	url = git@github.com:MapConductor/js-sdk-core.git
+[submodule "js-sdk-vue"]
+	path = js-sdk-vue
+	url = ./js-sdk-vue
