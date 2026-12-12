@@ -126,12 +126,10 @@ vue-for-<sdk>          js-for-<sdk> + Vue の View と composable だけ
        拡張に依存する 10 ページも移植し、React 版と画素比較（差 0〜0.6、TomTom はラベル配置で約 5.7）。
        js-vectorstyle は react-sdk と同じく submodule で持つ（npm 版を Vite が事前バンドルすると wasm の
        URL が壊れ、vector-tile / style-adjustments が動かなかった）。
-- [ ] 4b. react-* 10 本を js-* に切り替える（providers と同じ手順、PR）。
-- [ ] 4c. **未決**: core はカメラ変化をオーバーレイのコントローラへ移動終了時にしか配らない
-       （`notifyCameraMoveEnd` のみ）。React は移動中もビュー全体の再描画で拡張の effect が回るので困らないが、
-       Vue では heatmap のタイルが古いズームで描かれた（vue-heatmap にキャッシュキーを変える回避策あり）、
-       marker-clustering は移動終了時にしか組み直さない。core で移動中も配るか、js-sdk-vue のコンテキストに
-       カメラを載せるかを決める。
+- [x] 4b. react-* 10 本を js-* に切り替え（2026-12-13 マージ済み: 各 react-* の PR と react-sdk#120）。
+- [x] 4c. core が移動中もカメラ変化をオーバーレイのコントローラへ配る（2026-12-13 マージ済み: js-sdk-core#61、
+       react-sdk#121）。android-sdk の `notifyMapCameraPosition` と同じ。vue-heatmap の回避策は削除。
+- [x] 3e. Hello Map を Vue 向けに書き換え（6 言語、コード例は SFC として型検査済み）。
 - [ ] 5. 「当面の重複」を `js-sdk-core` へ移す
 - [ ] 6. smoke を Vue サンプルにも広げる、docs サイト（new-design/）に Vue のサンプルを足す
 
@@ -157,6 +155,11 @@ vue-for-<sdk>          js-for-<sdk> + Vue の View と composable だけ
   （react-for-maplibre など）を本物の import と誤認して事前バンドル全体を飛ばし、初回読み込みが
   「504 Outdated Optimize Dep」になっていた。コード例は .ts に置く。
 - **react-sdk の tsup ビルドは型エラーでも通る**（react-for-openlayers で確認）。CI に `tsc --noEmit` が要る。
+- **marker-clustering がホイールズーム後に消える（既存の不具合、React の本番デモでも再現）**:
+  ズーム途中と終了時に再クラスタが走り、どちらも打ち切られずに commit されている（計画 61 → 58 件）のに、
+  画面にマーカーが出ない。前の再クラスタのアニメーション中に次の再クラスタが始まり、表示が中間状態の
+  まま残っている疑い（ClusterMarkerAnimator / ClusterMarkerRenderer）。Vue は #61 までは移動終了時の 1 回
+  しか呼ばれなかったので踏まなかった。js-marker-clustering の修正で React・Vue 両方が直る。
 - **localhost では下地を確認できないキー**: Google Maps（RefererNotAllowedMapError）、Azure Maps（403）、
   MapKit（401。許可オリジンは別ドメイン）。React 版の example も同じ。
 - **smoke の FAIL のうちプロバイダ固有の挙動**: ドラッグ後の慣性（Azure / deck.gl / OpenLayers / HERE）、
