@@ -114,8 +114,12 @@ vue-for-<sdk>          js-for-<sdk> + Vue の View と composable だけ
        （`scripts/smoke-app.mjs`、MapLibre / Leaflet / ArcGIS × 32 ページ）は 100/103、落ちた 3 つは
        MapLibre の 3D ページへの切り替えをスクリプトが想定していないだけ（地図は残っていることを別途確認）。
        `?provider=<id>` の確認用ページと smoke-verify / interact / camera-follow はそのまま使える。
-       **未着手**: 拡張に依存する 10 ページ（手順 4 の後）、SSR / 静的生成（vite-ssg 等）、
-       Hello Map の解説とドキュメント欄のコード例の Vue 化（今は React のまま）。
+       **未着手**: 拡張に依存する 10 ページ（手順 4 の後）、Hello Map の解説とドキュメント欄のコード例の Vue 化
+       （今は React のまま）。
+- [x] 3d. SSR / 静的生成（2026-12-13）: `createSSRApp` + `renderToString` で React 版と同じ 4,597 パスを生成
+       （パス一覧は diff で一致）。地図はハイドレーション後だけ起動、プロバイダパッケージはサーバ側で読まない。
+       `scripts/smoke-ssr.mjs` でハイドレーション不一致が無いことを確認。**デプロイ設定（firebase.json / CI）は未作成**。
+       `vite preview` は事前生成ページを配信しない（SPA フォールバック）ので、確認は cleanUrls 相当の静的サーバで行う。
 - [ ] 4. 拡張パッケージ（marker-clustering → geojson / kml / heatmap → icons → vectortile / pmtiles）
 - [ ] 5. 「当面の重複」を `js-sdk-core` へ移す
 - [ ] 6. smoke を Vue サンプルにも広げる、docs サイト（new-design/）に Vue のサンプルを足す
@@ -135,17 +139,10 @@ vue-for-<sdk>          js-for-<sdk> + Vue の View と composable だけ
 
 ## 既知の問題（2026-12-12 時点）
 
-- **デザイン変更を Vue のビューが知る手段が無い。** core の `MapViewState` にはカメラと UI 設定の変更通知は
-  あるがデザインの変更通知が無い。React は再描画で読み直すので困らないが、Vue では
-  (1) 全プロバイダで attribution がカメラが動くまで古いまま、(2) deck.gl はデザイン変更自体が次の再描画まで
-  反映されない（deck.gl の state はコントローラにも伝えない）。core に通知を足し、各 state の setter から
-  呼ぶ必要がある。js-for-* が唯一の実装になってから（3b の後）行う。
-- **React 版から持ち越した不具合**（移したコードは変えていない。直すなら react-for-* → js-for-* の順）:
-  MapTiler は `onMapLoaded` が来ない（`initialized = holder.map.loaded()` が常に false。js-for-maplibre は修正済み）、
-  HERE は `notifyMapInitialized()` をどこからも呼んでいない、OpenLayers は初回描画前の `toScreenOffset` で 1 度だけ投げる。
-- **OpenLayers の holder は初回描画前の `toScreenOffset` で投げる**（js-for-openlayers、React と共有）。
-  vue-for-openlayers は座標が取れない overlay をそのフレームだけ飛ばし `rendercomplete` で描き直す形で吸収した。
-  holder が null を返すよう直すなら react-for-openlayers のビューも合わせて直す。
+- **解決済み（2026-12-13、js-sdk-core#60・js-for-* 各 #1・react-for-openlayers#29・react-sdk#119）**:
+  デザイン変更の通知（core の `setMapDesignTypeChangeListener` / `notifyMapDesignTypeChanged`、全 vue-for-* が購読）、
+  MapTiler / HERE の `onMapLoaded`、OpenLayers の holder が初回描画前に投げる件（null を返す）。
+- **react-sdk の tsup ビルドは型エラーでも通る**（react-for-openlayers で確認）。CI に `tsc --noEmit` が要る。
 - **localhost では下地を確認できないキー**: Google Maps（RefererNotAllowedMapError）、Azure Maps（403）、
   MapKit（401。許可オリジンは別ドメイン）。React 版の example も同じ。
 - **smoke の FAIL のうちプロバイダ固有の挙動**: ドラッグ後の慣性（Azure / deck.gl / OpenLayers / HERE）、
