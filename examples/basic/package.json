@@ -10,8 +10,10 @@
     "preview": "vite preview --port 4100"
   },
   "dependencies": {
+    "@mapconductor/js-for-deckgl": "*",
     "@mapconductor/js-sdk-core": "*",
     "@mapconductor/js-sdk-vue": "*",
+    "@mapconductor/react-icons": "^0.3.0",
     "@mapconductor/vue-for-arcgis": "*",
     "@mapconductor/vue-for-azuremaps": "*",
     "@mapconductor/vue-for-cesium": "*",
@@ -28,9 +30,14 @@
     "@mapconductor/vue-for-openlayers": "*",
     "@mapconductor/vue-for-tomtom": "*",
     "maplibre-gl": "^6.17.0",
-    "vue": "^3.5.47"
+    "prismjs": "^1.30.0",
+    "three": "^0.185.1",
+    "vue": "^3.5.47",
+    "vue-router": "^4.6.5"
   },
   "devDependencies": {
+    "@types/prismjs": "^1.26.6",
+    "@types/three": "^0.185.4",
     "@vitejs/plugin-vue": "^6.1.1",
     "playwright": "~1.62.1",
     "vite": "^7.3.7",

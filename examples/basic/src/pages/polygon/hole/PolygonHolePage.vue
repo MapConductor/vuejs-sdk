@@ -1,0 +1,122 @@
+<script setup lang="ts">
+import { computed, shallowRef } from 'vue';
+import {
+  ColorDefaultIcon,
+  createGeoPoint,
+  createGeoRectBounds,
+  createMarkerState,
+  createPolygonState,
+  type GeoPoint,
+  type MarkerState,
+} from '@mapconductor/js-sdk-core';
+import { Markers, Polygon } from '@mapconductor/js-sdk-vue';
+import ControlPanel from '../../../components/ControlPanel.vue';
+import MapViewContainer from '../../../MapViewContainer.vue';
+import { useSampleI18n } from '../../../samples/i18n';
+import LoadingOverlay from '../../../components/LoadingOverlay.vue';
+import { useLoadingOverlay } from '../../../components/useLoadingOverlay';
+
+const INIT_CAMERA = { lat: 43.0602, lng: 141.3195, zoom: 11 };
+// A regional mask generously covering the Sapporo area. Cesium cannot
+// triangulate rings approaching hemisphere size (a world-spanning mask
+// renders inverted or disappears), so keep the outer ring regional.
+const OUTER_POINTS = [
+  createGeoPoint({ latitude: 44.2, longitude: 140.0 }),
+  createGeoPoint({ latitude: 44.2, longitude: 142.8 }),
+  createGeoPoint({ latitude: 42.0, longitude: 142.8 }),
+  createGeoPoint({ latitude: 42.0, longitude: 140.0 }),
+];
+// Keep the camera within the masked area — matches OUTER_POINTS exactly, so
+// panning stops right at the edge of the region the polygon actually covers.
+// Applied on every provider: MapViewContainer turns this into a
+// CameraRestriction that the shared map instance accepts at runtime.
+const RESTRICT_BOUNDS = createGeoRectBounds({
+  southWest: createGeoPoint({ latitude: 42.0, longitude: 140.0 }),
+  northEast: createGeoPoint({ latitude: 44.2, longitude: 142.8 }),
+});
+const INITIAL_HOLES = [
+  [
+    createGeoPoint({ latitude: 43.100869, longitude: 141.352909 }),
+    createGeoPoint({ latitude: 43.044443, longitude: 141.411895 }),
+    createGeoPoint({ latitude: 43.050601, longitude: 141.306563 }),
+  ],
+  [
+    createGeoPoint({ latitude: 43.060351, longitude: 141.319905 }),
+    createGeoPoint({ latitude: 43.038285, longitude: 141.333247 }),
+    createGeoPoint({ latitude: 43.049062, longitude: 141.286901 }),
+  ],
+];
+const HOLE_MARKER_COLORS = ['#2563eb', '#f97316'];
+
+const loading = useLoadingOverlay();
+const { t } = useSampleI18n();
+const holes = shallowRef<GeoPoint[][]>(INITIAL_HOLES.map(hole => [...hole]));
+
+const state = computed(() =>
+  createPolygonState({
+    id: 'world-hole',
+    points: OUTER_POINTS,
+    holes: holes.value,
+    fillColor: 'rgba(120, 120, 128, 0.8)',
+    strokeColor: '#ef4444',
+    strokeWidth: 2,
+  }),
+);
+
+const vertexMarkers = computed(() =>
+  holes.value.flatMap((hole, holeIndex) =>
+    hole.map((point, vertexIndex) => {
+      const label = `${holeIndex + 1}-${vertexIndex + 1}`;
+      const updateHoleVertex = (markerState: MarkerState) => {
+        holes.value = holes.value.map((prevHole, prevHoleIndex) =>
+          prevHoleIndex !== holeIndex
+            ? prevHole
+            : prevHole.map((prevPoint, prevVertexIndex) =>
+                prevVertexIndex === vertexIndex ? markerState.position : prevPoint,
+              ),
+        );
+      };
+
+      return createMarkerState({
+        id: `hole-${holeIndex}-${vertexIndex}`,
+        position: point,
+        draggable: true,
+        clickable: false,
+        icon: new ColorDefaultIcon({ fillColor: HOLE_MARKER_COLORS[holeIndex] ?? '#64748b', label,
+          labelTextColor: '#ffffff',
+          strokeColor: '#ffffff',
+        }),
+        onDrag: updateHoleVertex,
+        onDragEnd: updateHoleVertex,
+      });
+    }),
+  ),
+);
+</script>
+
+<template>
+  <MapViewContainer :initial-camera="INIT_CAMERA" :restrict-bounds="RESTRICT_BOUNDS">
+    <Polygon :state="state" />
+    <Markers :states="vertexMarkers" v-bind="loading.bind('markers')" />
+    <LoadingOverlay :visible="loading.active" />
+    <ControlPanel :title="t({
+      en: 'Polygon with Holes',
+      ja: '穴付きポリゴン',
+      'es-419': 'Polígono con huecos',
+      de: 'Polygon mit Löchern',
+      th: 'โพลีกอนแบบมีรู',
+      hi: 'छेद वाला पॉलीगॉन',
+    })">
+      <p class="control-panel-note">
+        {{ t({
+          en: 'Drag hole vertex markers to reshape the holes.',
+          ja: '穴の頂点マーカーをドラッグして形を変更できます。',
+          'es-419': 'Arrastra los marcadores de vértice de los huecos para cambiar su forma.',
+          de: 'Ziehen Sie die Eckpunkt-Marker der Löcher, um sie umzuformen.',
+          th: 'ลากมาร์กเกอร์จุดยอดของรูเพื่อเปลี่ยนรูปทรงของรู',
+          hi: 'छेद के शीर्ष मार्कर खींचकर छेदों का आकार बदलें।',
+        }) }}
+      </p>
+    </ControlPanel>
+  </MapViewContainer>
+</template>

@@ -108,8 +108,14 @@ vue-for-<sdk>          js-for-<sdk> + Vue の View と composable だけ
 - [x] 3b. react-for-* 14 本を js-for-* に切り替え（2026-12-12 マージ済み: 各 react-for-* の PR と react-sdk#118）。
        export 名は全プロバイダで不変、api-surface 全件通過、RN テスト通過、CI 通過。**これで地図ロジックは
        js-for-* の 1 か所だけになった。** 以後の修正は js-for-* に入れ、react-sdk と vuejs-sdk の参照先を上げる。
-- [ ] 3c. examples/basic の移植（進行中）: 土台（ルーティング、6 言語、15 プロバイダの地図の使い回し）と
-       拡張に依存しない約 35 ページ。拡張に依存する 10 ページは手順 4 の後。SSR / 静的生成は未着手。
+- [x] 3c. examples/basic の移植（2026-12-12）: React 版と同じ URL（`/{provider}/{page}/{lang}`）、6 言語、
+       15 プロバイダの地図を使い回す SingletonMaps、共通コンポーネント、拡張に依存しない 36 ページ。
+       各ページは 9〜14 プロバイダで React 版と操作結果まで突き合わせ済み。通しの smoke
+       （`scripts/smoke-app.mjs`、MapLibre / Leaflet / ArcGIS × 32 ページ）は 100/103、落ちた 3 つは
+       MapLibre の 3D ページへの切り替えをスクリプトが想定していないだけ（地図は残っていることを別途確認）。
+       `?provider=<id>` の確認用ページと smoke-verify / interact / camera-follow はそのまま使える。
+       **未着手**: 拡張に依存する 10 ページ（手順 4 の後）、SSR / 静的生成（vite-ssg 等）、
+       Hello Map の解説とドキュメント欄のコード例の Vue 化（今は React のまま）。
 - [ ] 4. 拡張パッケージ（marker-clustering → geojson / kml / heatmap → icons → vectortile / pmtiles）
 - [ ] 5. 「当面の重複」を `js-sdk-core` へ移す
 - [ ] 6. smoke を Vue サンプルにも広げる、docs サイト（new-design/）に Vue のサンプルを足す
@@ -137,6 +143,9 @@ vue-for-<sdk>          js-for-<sdk> + Vue の View と composable だけ
 - **React 版から持ち越した不具合**（移したコードは変えていない。直すなら react-for-* → js-for-* の順）:
   MapTiler は `onMapLoaded` が来ない（`initialized = holder.map.loaded()` が常に false。js-for-maplibre は修正済み）、
   HERE は `notifyMapInitialized()` をどこからも呼んでいない、OpenLayers は初回描画前の `toScreenOffset` で 1 度だけ投げる。
+- **OpenLayers の holder は初回描画前の `toScreenOffset` で投げる**（js-for-openlayers、React と共有）。
+  vue-for-openlayers は座標が取れない overlay をそのフレームだけ飛ばし `rendercomplete` で描き直す形で吸収した。
+  holder が null を返すよう直すなら react-for-openlayers のビューも合わせて直す。
 - **localhost では下地を確認できないキー**: Google Maps（RefererNotAllowedMapError）、Azure Maps（403）、
   MapKit（401。許可オリジンは別ドメイン）。React 版の example も同じ。
 - **smoke の FAIL のうちプロバイダ固有の挙動**: ドラッグ後の慣性（Azure / deck.gl / OpenLayers / HERE）、

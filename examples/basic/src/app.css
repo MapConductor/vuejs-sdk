@@ -1,0 +1,13 @@
+/* Vue only. index.css is the React example's stylesheet, copied as is: it
+   sizes `#root`, and the Vue app mounts on `#app`. */
+#app {
+  width: 100%;
+  height: 100%;
+}
+
+.not-ported-page {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: #f8fafc;
+}
