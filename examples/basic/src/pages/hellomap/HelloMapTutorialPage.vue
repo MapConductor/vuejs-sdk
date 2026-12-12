@@ -5,9 +5,9 @@ import { useSampleI18n } from '../../samples/i18n';
 import HelloMapDemo from './HelloMapDemo.vue';
 import { STEP1_CODE, STEP2_CODE, STEP3_CODE, STEP5_CODE, step4Code as step4CodeFor } from './helloMapTutorialCode';
 
-// The React example's HelloMapTutorialPage, texts and code unchanged (the
-// tutorial still teaches the React SDK; a Vue version of the steps is a
-// content decision, not part of the port).
+// The React example's HelloMapTutorialPage, rewritten for the Vue SDK: the same
+// five steps and texts, with Vue code (the finished app is HelloMapDemo.vue) and
+// the Vue package names.
 const { t } = useSampleI18n();
 
 const step4Code = computed(() => step4CodeFor(t));
@@ -59,22 +59,22 @@ const step4Code = computed(() => step4CodeFor(t));
     <section>
       <h2>
         {{ t({
-          en: 'Step 1: Create a React project',
-          ja: 'ステップ 1: React プロジェクトを作る',
-          'es-419': 'Paso 1: Crea un proyecto React',
-          de: 'Schritt 1: Ein React-Projekt anlegen',
-          th: 'ขั้นที่ 1: สร้างโปรเจกต์ React',
-          hi: 'चरण 1: React प्रोजेक्ट बनाएँ',
+          en: 'Step 1: Create a Vue project',
+          ja: 'ステップ 1: Vue プロジェクトを作る',
+          'es-419': 'Paso 1: Crea un proyecto Vue',
+          de: 'Schritt 1: Ein Vue-Projekt anlegen',
+          th: 'ขั้นที่ 1: สร้างโปรเจกต์ Vue',
+          hi: 'चरण 1: Vue प्रोजेक्ट बनाएँ',
         }) }}
       </h2>
       <p>
         {{ t({
-          en: 'Create a React + TypeScript project with Vite.',
-          ja: 'Vite で React + TypeScript のプロジェクトを作成します。',
-          'es-419': 'Crea un proyecto React + TypeScript con Vite.',
-          de: 'Legen Sie mit Vite ein React-+-TypeScript-Projekt an.',
-          th: 'สร้างโปรเจกต์ React + TypeScript ด้วย Vite',
-          hi: 'Vite से React + TypeScript का प्रोजेक्ट बनाएँ।',
+          en: 'Create a Vue + TypeScript project with Vite.',
+          ja: 'Vite で Vue + TypeScript のプロジェクトを作成します。',
+          'es-419': 'Crea un proyecto Vue + TypeScript con Vite.',
+          de: 'Legen Sie mit Vite ein Vue-+-TypeScript-Projekt an.',
+          th: 'สร้างโปรเจกต์ Vue + TypeScript ด้วย Vite',
+          hi: 'Vite से Vue + TypeScript का प्रोजेक्ट बनाएँ।',
         }) }}
       </p>
       <HighlightedCode :code="STEP1_CODE" language="bash" pre-class="hello-map-code" line-class="hello-map-code-line" />
@@ -104,19 +104,19 @@ const step4Code = computed(() => step4CodeFor(t));
       <HighlightedCode :code="STEP2_CODE" language="bash" pre-class="hello-map-code" line-class="hello-map-code-line" />
       <ul class="hello-map-notes">
         <li>
-          <code>@mapconductor/react-for-maplibre</code>
+          <code>@mapconductor/vue-for-maplibre</code>
           {{ ' — ' }}
           {{ t({
-            en: 'components / hooks for MapLibre',
-            ja: 'MapLibre 用のコンポーネント/フック',
-            'es-419': 'componentes / hooks para MapLibre',
-            de: 'Komponenten / Hooks für MapLibre',
-            th: 'คอมโพเนนต์ / ฮุกสำหรับ MapLibre',
-            hi: 'MapLibre के कंपोनेंट / हुक',
+            en: 'components / composables for MapLibre',
+            ja: 'MapLibre 用のコンポーネント/コンポーザブル',
+            'es-419': 'componentes / composables para MapLibre',
+            de: 'Komponenten / Composables für MapLibre',
+            th: 'คอมโพเนนต์ / composable สำหรับ MapLibre',
+            hi: 'MapLibre के कंपोनेंट / कंपोज़ेबल',
           }) }}
         </li>
         <li>
-          <code>@mapconductor/js-sdk-react</code>
+          <code>@mapconductor/js-sdk-vue</code>
           {{ ' / ' }}
           <code>@mapconductor/js-sdk-core</code>
           {{ t({
@@ -240,7 +240,7 @@ const step4Code = computed(() => step4CodeFor(t));
           de: 'Verfolgen Sie den Auswahlzustand mit ',
           th: 'เก็บสถานะที่เลือกไว้ด้วย ',
           hi: 'चुने जाने की स्थिति ',
-        }) }}<code>useState</code>{{ t({
+        }) }}<code>ref</code>{{ t({
           en: ', set it to true in the marker’s onClick, and render ',
           ja: ' で持ち、マーカーの onClick で true にします。選択中のときだけ ',
           'es-419': ', ponlo en true en el onClick del marcador y renderiza ',
@@ -295,13 +295,13 @@ const step4Code = computed(() => step4CodeFor(t));
         </li>
         <li>
           {{ t({
-            en: 'The map component and hooks come from ',
-            ja: '地図コンポーネントとフックは ',
-            'es-419': 'El componente del mapa y los hooks vienen de ',
-            de: 'Die Kartenkomponente und die Hooks kommen aus ',
-            th: 'คอมโพเนนต์แผนที่และฮุกมาจาก ',
-            hi: 'मैप कंपोनेंट और हुक ',
-          }) }}<code>react-for-maplibre</code>{{ t({ en: ' (', ja: ' から来る（', 'es-419': ' (', de: ' (', th: ' (', hi: ' से आते हैं (' }) }}<strong>{{ t({
+            en: 'The map component and composables come from ',
+            ja: '地図コンポーネントとコンポーザブルは ',
+            'es-419': 'El componente del mapa y los composables vienen de ',
+            de: 'Die Kartenkomponente und die Composables kommen aus ',
+            th: 'คอมโพเนนต์แผนที่และ composable มาจาก ',
+            hi: 'मैप कंपोनेंट और कंपोज़ेबल ',
+          }) }}<code>vue-for-maplibre</code>{{ t({ en: ' (', ja: ' から来る（', 'es-419': ' (', de: ' (', th: ' (', hi: ' से आते हैं (' }) }}<strong>{{ t({
             en: 'provider-specific',
             ja: 'プロバイダー固有',
             'es-419': 'específico del proveedor',
@@ -336,16 +336,16 @@ const step4Code = computed(() => step4CodeFor(t));
         </li>
         <li>
           {{ t({
-            en: 'Control show / hide with React ',
-            ja: '表示・非表示は React の ',
+            en: 'Control show / hide with Vue ',
+            ja: '表示・非表示は Vue の ',
             'es-419': 'Controla mostrar / ocultar con ',
-            de: 'Ein- und Ausblenden steuern Sie mit React ',
-            th: 'ควบคุมการแสดง / ซ่อนด้วย React ',
-            hi: 'दिखाना / छिपाना React ',
-          }) }}<code>useState</code>{{ t({
+            de: 'Ein- und Ausblenden steuern Sie mit Vue ',
+            th: 'ควบคุมการแสดง / ซ่อนด้วย Vue ',
+            hi: 'दिखाना / छिपाना Vue ',
+          }) }}<code>ref</code>{{ t({
             en: '.',
             ja: ' で制御する',
-            'es-419': ' de React.',
+            'es-419': ' de Vue.',
             de: '.',
             th: '',
             hi: ' से नियंत्रित करें।',
