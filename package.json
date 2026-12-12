@@ -1,0 +1,29 @@
+{
+  "name": "@mapconductor/vuejs-sdk",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Unified mapping library for Vue - common API for MapLibre and other map providers",
+  "workspaces": [
+    "js-sdk-core/",
+    "js-sdk-vue/",
+    "js-for-maplibre/",
+    "vue-for-maplibre/",
+    "examples/*"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "build:packages": "npm run build --if-present --workspace @mapconductor/js-sdk-core --workspace @mapconductor/js-sdk-vue --workspace @mapconductor/js-for-maplibre --workspace @mapconductor/vue-for-maplibre",
+    "dev": "npm run build:packages && npm run dev --workspace @mapconductor/example-vue-basic",
+    "test": "npm run test --workspaces --if-present",
+    "clean": "npm run clean --workspaces --if-present && rm -rf node_modules"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "esbuild": "0.28.1",
+    "typescript": "^5.9.3"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=9.0.0"
+  }
+}

@@ -3,4 +3,11 @@
 	url = git@github.com:MapConductor/js-sdk-core.git
 [submodule "js-sdk-vue"]
 	path = js-sdk-vue
-	url = ./js-sdk-vue
+	url = git@github.com:MapConductor/js-sdk-vue.git
+[submodule "js-for-maplibre"]
+	path = js-for-maplibre
+	url = git@github.com:MapConductor/js-for-maplibre.git
+	branch = develop
+[submodule "vue-for-maplibre"]
+	path = vue-for-maplibre
+	url = git@github.com:MapConductor/vue-for-maplibre.git

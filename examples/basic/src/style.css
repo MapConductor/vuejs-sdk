@@ -1,0 +1,8 @@
+html, body, #app { margin: 0; height: 100%; font-family: system-ui, sans-serif; }
+.layout { display: flex; height: 100%; }
+.panel { width: 260px; padding: 12px; box-sizing: border-box; overflow: auto; border-right: 1px solid #ddd; font-size: 14px; }
+.panel h1 { font-size: 16px; margin: 0 0 8px; }
+.panel button, .panel select { display: block; width: 100%; margin: 4px 0; }
+.panel .log { font-family: ui-monospace, monospace; font-size: 12px; white-space: pre-wrap; color: #333; }
+.map { flex: 1; position: relative; }
+.my-bubble { font-size: 13px; min-width: 120px; }

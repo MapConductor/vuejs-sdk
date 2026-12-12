@@ -1,0 +1,25 @@
+{
+  "name": "@mapconductor/example-vue-basic",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Basic example app for MapConductor Vue SDK",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc --noEmit && vite build",
+    "preview": "vite preview --port 4100"
+  },
+  "dependencies": {
+    "@mapconductor/js-sdk-core": "*",
+    "@mapconductor/js-sdk-vue": "*",
+    "@mapconductor/vue-for-maplibre": "*",
+    "maplibre-gl": "^6.17.0",
+    "vue": "^3.5.47"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.1.1",
+    "playwright": "~1.62.1",
+    "vite": "^7.3.7",
+    "vue-tsc": "^3.2.0"
+  }
+}

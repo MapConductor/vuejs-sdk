@@ -1,0 +1,129 @@
+# Vue.js 移植の方針
+
+2026-12-12 に合意。数セッションにまたがる作業なので、ここを正とする。
+進めたら「進捗」を更新すること。
+
+## 結論
+
+- `js-sdk-core` / `js-vectorstyle` / `vectorstyle` はフレームワーク非依存。**そのまま共有する。**
+- `js-sdk-react` は名前に反して React 専用（React を import するファイルが 51 本、
+  非依存なのは約 900 / 6,900 行）。Vue 用には **`js-sdk-vue` を新設**して作り直す。
+- `react-for-*` は**丸ごと作り直さない。** 中身の 8〜9 割（Controller / OverlayRenderer /
+  Layer / Design / カメラ変換）は `js-sdk-core` にしか依存していない。React に触れているのは
+  `*View.web.tsx` と `*ViewState.ts`（`useXxxViewState`）だけ。
+
+## 目標の構成
+
+```
+js-sdk-core            共通（既存）
+js-for-<sdk>           プロバイダのフレームワーク非依存部分（react-for-<sdk> から切り出す）
+react-for-<sdk>        js-for-<sdk> + React の View と hook だけ
+js-sdk-vue             js-sdk-react の Vue 版（web 専用・Vue 3.5+）
+vue-for-<sdk>          js-for-<sdk> + Vue の View と composable だけ
+```
+
+拡張（marker-clustering / geojson / kml / heatmap / icons / vectortile / pmtiles）も
+同じ形にする: 非依存の本体 + React / Vue の薄い層。
+
+`react-for-*` を丸ごとコピーして `vue-for-*` を作らないこと。16 プロバイダ分のロジックを
+2 系統で直し続けることになり、android / ios / react の三者同期にもう 1 系統が加わる。
+
+## 守ること
+
+- **`react-for-*` は正のリファレンス。** `js-for-*` の切り出しは挙動を変えない移動に限る。
+  切り出しの PR で直したくなった不具合は別 PR にする。
+- 切り出し後は `react-for-*` 側で必ず確認する: `npm run build`、
+  `node scripts/api-surface.mjs check`（公開 API は凍結）、`npm run smoke`（実描画）。
+- `react-for-*` の公開 API は変えない。`js-for-*` から re-export して、アプリの import は
+  そのまま通るようにする。
+- Vue 側は **`vuejs-sdk` リポジトリ**（react-sdk と兄弟のディレクトリ、npm workspace）に
+  置く（2026-12-12 にユーザーが react-sdk から移した）。`js-sdk-core` / `js-sdk-vue` は submodule。
+  `js-for-maplibre` / `vue-for-maplibre` / `examples/basic` は今は通常ディレクトリで、
+  **リポジトリ作成と submodule 化はユーザーに確認してから**行う。
+- react-sdk には Vue 関係のものを置かない（ワークスペース登録・api-surface 登録は撤去済み）。
+
+## Vue 版の対応表（js-sdk-react → js-sdk-vue）
+
+| React | Vue |
+|---|---|
+| Context + `<XxxProvider>` | `provide` / `inject`（`provideXxx()`。互換用に `<XxxProvider>` も置く） |
+| hook（`useXxx`） | composable。引数は `MaybeRefOrGetter`、戻り値の値は `Ref` / `ComputedRef` |
+| `children` | default slot |
+| `onClick` 等のコールバック prop | 同名の prop として宣言 → テンプレートでは `@click` / `@add-start` で書ける |
+| `className` | `class`（属性のフォールスルー）。`<InfoBubble class="...">` |
+| `useEffect(..., [deps])` | `watch(getter, cb, { immediate: true })` + `onCleanup` |
+| 描画中の登録（`useMarkerRenderingSupport`） | `watch(..., { flush: 'sync' })` |
+| `InfoBubbleEntry.content: ReactNode` | `content: () => VNodeChild` は**置き場の空要素**を返す。`<InfoBubble>` が中身をそこへ `Teleport` する |
+| 推論されたコンポーネント型 | `ComponentProps.ts` の明示型（React と同名）で `SdkComponent<P>` にキャスト |
+
+罠:
+
+- **吹き出しの中身をプロバイダの render で描かない。** React 版のように中身そのものを
+  エントリに入れてプロバイダが描くと、手書き render 関数では「プロバイダ再描画 → 自分の
+  slot を描き直す → `<InfoBubble>` 更新 → プロバイダを起こす」が無限に回る
+  （テストで `Maximum recursive updates exceeded` を確認済み）。Teleport なら中身は
+  アプリ側のツリーで描かれ、プロバイダを起こす必要が無い。
+- **`defineComponent` の推論型を公開しない。** 既定値つき prop の並び順がビルドごとに
+  変わり、`api-surface.mjs check` が無変更でも落ちる。明示型にしたら安定し、記録も読める。
+- **tsup の共有チャンクに入った型はゲートに記録されない**（js-sdk-react も同じ既存の穴）。
+  `index` と `internal` の両方から import されるファイルが公開型を import するとチャンクへ
+  引きずり込まれる。`MapViewScopeProvider` を `MapViewScope.ts` から分けたのはこのため。
+
+- **Boolean prop は `default: undefined` を明示する。** 省略すると Vue は `false` にする
+  （`clickable` が既定 true にならない）。
+- **state オブジェクトを `ref()` / `reactive()` に入れない。** 深い Proxy で包まれ、コレクタが
+  Proxy を持つことになる。`shallowRef` / `markRaw` を使う。js-sdk-vue は受け取った state を
+  `toRaw` してからコレクタへ渡すが、アプリ側でも避けること。
+- null を返すコンポーネントは `inheritAttrs: false`。
+
+## 当面の重複（後で core へ移す）
+
+以下は React / Vue で同一のフレームワーク非依存コード。今は `js-sdk-vue` にコピーしてある。
+`js-sdk-react` の挙動を変えないため最初の段では触らず、両方が揃った後で `js-sdk-core` へ移す。
+
+- `OwnedOverlays`、`AddProgressTracker`、`MarkerAnimationStore`、`MapViewScope`（クラス部分）、
+  `infoBubbleStyles`、各 `syncXxxState`
+
+## 進捗
+
+- [x] 0. 方針合意（2026-12-12）
+- [x] 1. `js-sdk-vue` の作成（web 部分のみ。RN の native-bridge は対象外）（2026-12-12）
+       happy-dom テスト 10 本。実地図での確認は 2b で済んだ。
+       **vuejs-sdk には公開 API の門番（react-sdk の scripts/api-surface.mjs）がまだ無い。**
+       `js-sdk-vue/api/*.api.d.ts` は react-sdk にあった頃に取った記録のまま。
+- [x] 2a. `js-for-maplibre`（vuejs-sdk 内）を作成（2026-12-12）。react-for-maplibre の `src/` から
+       `MapLibreView.web.tsx` / `state.ts` / `useMapLibreViewState` を除いて**無変更で**移した。
+       テスト 55 本はそのまま通る。
+- [x] 2b. `vue-for-maplibre` と `examples/basic`（Vite + SFC）を作成し、ヘッドレス Chromium で実描画確認
+       （2026-12-12）: 地図・タイル 200、マーカー / 100 本一括 + onAddEnd / 円（半径スライダ）/
+       穴あきポリゴン / ポリライン / 矩形 / 地理院ラスター + attribution / InfoBubble（slot の更新、
+       開閉、カメラ移動とマーカードラッグへの追従）/ Drop アニメ / デザインのその場切替 /
+       クリック各種 / ドラッグ終了。console エラー 0。vue-tsc でテンプレートの prop 型検査も効く。
+       検証は `examples/basic/scripts/smoke-*.mjs`（dev サーバ起動中に node で実行）。
+- [ ] 2c. react-for-maplibre を js-for-maplibre を使う形に切り替える。**まだ重複している。**
+       先に js-for-maplibre の置き場所（独立リポジトリにして両 SDK から submodule で参照、等）を
+       決める必要がある。切り替え後は react-sdk で build / api-surface check / smoke。
+- [ ] 3. 残り 15 プロバイダへ展開
+- [ ] 4. 拡張パッケージ（marker-clustering → geojson / kml / heatmap → icons → vectortile / pmtiles）
+- [ ] 5. 「当面の重複」を `js-sdk-core` へ移す
+- [ ] 6. smoke を Vue サンプルにも広げる、docs サイト（new-design/）に Vue のサンプルを足す
+
+## vue-for-* のビューの作り（vue-for-maplibre で確定）
+
+- react の `*View.web.tsx` と同じ手順・同じ順序。effect → `onMounted` / watch、Context → `provide*()`。
+- **カメラに連動する部分（attribution / アニメ層 / 吹き出しの配置）は内側の小さなコンポーネントに分ける。**
+  カメラが動くたびに描き直されるのはここで、吹き出しの画面座標もここで毎回計算し直す
+  （`<InfoBubble>` の中身はこの中の置き場へ Teleport されるので一緒に動く）。描き直しから外れるのは
+  アプリの slot に書いた `<InfoBubble>` / `<Marker>` 等で、これらは登録だけで位置を計算しないから
+  描き直す必要が無い。地図ドラッグ中の追従は `examples/basic/scripts/smoke-camera-follow.mjs` で確認
+  （ずれ最大 0.1px）。
+- `className` / `containerStyle` は無し。`class` / `style` は外側の要素へフォールスルーする。
+- 子（default slot）は外側の `position: relative` の div の中に入る（React はその兄弟）。
+- `useXxxViewState` は Vue では state を 1 回作って返すだけ（ref に入れない）。
+
+## 未決
+
+- `js-sdk-vue` / `vue-for-*` をこのリポジトリ（react-sdk）に置き続けるか、`vue-sdk` を分けるか。
+  当面は同じ npm workspace に置く（`js-sdk-core` をワークスペースで共有できるため）。
+- `js-for-*` という名前。
+- `js-for-maplibre` の置き場所（2c の前提）。
