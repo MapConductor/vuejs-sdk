@@ -155,11 +155,11 @@ vue-for-<sdk>          js-for-<sdk> + Vue の View と composable だけ
   （react-for-maplibre など）を本物の import と誤認して事前バンドル全体を飛ばし、初回読み込みが
   「504 Outdated Optimize Dep」になっていた。コード例は .ts に置く。
 - **react-sdk の tsup ビルドは型エラーでも通る**（react-for-openlayers で確認）。CI に `tsc --noEmit` が要る。
-- **marker-clustering がホイールズーム後に消える（既存の不具合、React の本番デモでも再現）**:
-  ズーム途中と終了時に再クラスタが走り、どちらも打ち切られずに commit されている（計画 61 → 58 件）のに、
-  画面にマーカーが出ない。前の再クラスタのアニメーション中に次の再クラスタが始まり、表示が中間状態の
-  まま残っている疑い（ClusterMarkerAnimator / ClusterMarkerRenderer）。Vue は #61 までは移動終了時の 1 回
-  しか呼ばれなかったので踏まなかった。js-marker-clustering の修正で React・Vue 両方が直る。
+- **解決済み（2026-12-13、js-marker-clustering#1・react-sdk#122）: marker-clustering がホイールズーム後に消える**:
+  ズームの遷移アニメーションが同じカメラの再送で追い越されて止まっても、`renderState.commit` が走っていた。
+  次の再クラスタは「描き終えた計画に収まっている」と判断して何もせず、地図が空のまま残った。
+  `updateRenderedMarkers` が最後まで描けたかを返し、追い越されたら commit せず次の再クラスタを強制する。
+  Android の `MarkerClusterStrategy.kt` も無条件で commit しているので同じ穴がある可能性が高い（未着手）。
 - **localhost では下地を確認できないキー**: Google Maps（RefererNotAllowedMapError）、Azure Maps（403）、
   MapKit（401。許可オリジンは別ドメイン）。React 版の example も同じ。
 - **smoke の FAIL のうちプロバイダ固有の挙動**: ドラッグ後の慣性（Azure / deck.gl / OpenLayers / HERE）、
