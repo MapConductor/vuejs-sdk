@@ -1,11 +1,14 @@
 
 
 import { chromium } from 'playwright';
+
+// PROVIDER=<id> picks src/providers/<id>.vue (maplibre if unset); BASE overrides the server.
+const URL_ = `${process.env.BASE ?? 'http://localhost:5174/'}?provider=${process.env.PROVIDER ?? 'maplibre'}`;
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
 page.on('pageerror', e => console.log('pageerror', e.message));
 page.on('console', m => { if (m.type() === 'error') console.log('console', m.text()); });
-await page.goto(process.argv[2] ?? 'http://localhost:5174/');
+await page.goto(URL_);
 await page.waitForFunction(() => /map loaded/.test(document.querySelector('[data-testid=log]')?.innerText ?? ''), null, { timeout: 20000 });
 await page.waitForTimeout(2000);
 const samples = await page.evaluate(async () => {

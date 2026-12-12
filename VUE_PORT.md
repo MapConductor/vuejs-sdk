@@ -100,13 +100,12 @@ vue-for-<sdk>          js-for-<sdk> + Vue の View と composable だけ
        開閉、カメラ移動とマーカードラッグへの追従）/ Drop アニメ / デザインのその場切替 /
        クリック各種 / ドラッグ終了。console エラー 0。vue-tsc でテンプレートの prop 型検査も効く。
        検証は `examples/basic/scripts/smoke-*.mjs`（dev サーバ起動中に node で実行）。
-- [~] 2c. react-for-maplibre を js-for-maplibre を使う形に切り替えた（2026-12-12、**PR 未マージ**）。
-       MapConductor/react-for-maplibre#47 と MapConductor/react-sdk#117。export 名は 13 → 13 で不変、
-       api-surface 全件通過、smoke OK。js-for-maplibre は独立リポジトリ（既定 develop）で、
-       react-sdk と vuejs-sdk の両方から submodule で参照する。RN 用に `./state`（maplibre-gl を
-       読まない入口）を足した。**マージまでは react-for-maplibre の develop にまだ旧コードが残る。**
-       npm 公開は js-for-maplibre を先に（同時でも可）。
-- [ ] 3. 残り 15 プロバイダへ展開
+- [x] 2c. react-for-maplibre を js-for-maplibre に切り替え（2026-12-12 マージ済み: react-for-maplibre#47、react-sdk#117）。
+- [x] 3a. 残り 14 プロバイダの js-for-* / vue-for-* を作成し GitHub で公開（2026-12-12）。移したソースとテストは
+       react-for-* と byte 一致（index.ts / state.ts / ViewState 以外）。全プロバイダで smoke を実施:
+       arcgis / arcgis-3d / cesium / leaflet / longdo / mapbox / maplibre / mappls / tomtom は全項目 OK。
+       残りの FAIL はすべて原因調査済みで移植の誤りではない（下の「既知の問題」）。
+- [ ] 3b. react-for-* 14 本を js-for-* に切り替える（maplibre と同じ手順、PR）。
 - [ ] 4. 拡張パッケージ（marker-clustering → geojson / kml / heatmap → icons → vectortile / pmtiles）
 - [ ] 5. 「当面の重複」を `js-sdk-core` へ移す
 - [ ] 6. smoke を Vue サンプルにも広げる、docs サイト（new-design/）に Vue のサンプルを足す
@@ -123,6 +122,22 @@ vue-for-<sdk>          js-for-<sdk> + Vue の View と composable だけ
 - `className` / `containerStyle` は無し。`class` / `style` は外側の要素へフォールスルーする。
 - 子（default slot）は外側の `position: relative` の div の中に入る（React はその兄弟）。
 - `useXxxViewState` は Vue では state を 1 回作って返すだけ（ref に入れない）。
+
+## 既知の問題（2026-12-12 時点）
+
+- **デザイン変更を Vue のビューが知る手段が無い。** core の `MapViewState` にはカメラと UI 設定の変更通知は
+  あるがデザインの変更通知が無い。React は再描画で読み直すので困らないが、Vue では
+  (1) 全プロバイダで attribution がカメラが動くまで古いまま、(2) deck.gl はデザイン変更自体が次の再描画まで
+  反映されない（deck.gl の state はコントローラにも伝えない）。core に通知を足し、各 state の setter から
+  呼ぶ必要がある。js-for-* が唯一の実装になってから（3b の後）行う。
+- **React 版から持ち越した不具合**（移したコードは変えていない。直すなら react-for-* → js-for-* の順）:
+  MapTiler は `onMapLoaded` が来ない（`initialized = holder.map.loaded()` が常に false。js-for-maplibre は修正済み）、
+  HERE は `notifyMapInitialized()` をどこからも呼んでいない、OpenLayers は初回描画前の `toScreenOffset` で 1 度だけ投げる。
+- **localhost では下地を確認できないキー**: Google Maps（RefererNotAllowedMapError）、Azure Maps（403）、
+  MapKit（401。許可オリジンは別ドメイン）。React 版の example も同じ。
+- **smoke の FAIL のうちプロバイダ固有の挙動**: ドラッグ後の慣性（Azure / deck.gl / OpenLayers / HERE）、
+  ドラッグ開始のしきい値（HERE / OpenLayers / ArcGIS / MapKit / deck.gl で camera-follow が 17〜34px 遅れる）、
+  Azure の Drop は canvas 描画なので DOM のアニメ層が無い。Cesium は重く、一括実行だとタイムアウトすることがある（単独では全 OK）。
 
 ## 未決
 

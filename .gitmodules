@@ -11,3 +11,101 @@
 [submodule "vue-for-maplibre"]
 	path = vue-for-maplibre
 	url = git@github.com:MapConductor/vue-for-maplibre.git
+[submodule "js-for-arcgis"]
+	path = js-for-arcgis
+	url = git@github.com:MapConductor/js-for-arcgis.git
+	branch = develop
+[submodule "vue-for-arcgis"]
+	path = vue-for-arcgis
+	url = git@github.com:MapConductor/vue-for-arcgis.git
+[submodule "js-for-azuremaps"]
+	path = js-for-azuremaps
+	url = git@github.com:MapConductor/js-for-azuremaps.git
+	branch = develop
+[submodule "vue-for-azuremaps"]
+	path = vue-for-azuremaps
+	url = git@github.com:MapConductor/vue-for-azuremaps.git
+[submodule "js-for-cesium"]
+	path = js-for-cesium
+	url = git@github.com:MapConductor/js-for-cesium.git
+	branch = develop
+[submodule "vue-for-cesium"]
+	path = vue-for-cesium
+	url = git@github.com:MapConductor/vue-for-cesium.git
+[submodule "js-for-deckgl"]
+	path = js-for-deckgl
+	url = git@github.com:MapConductor/js-for-deckgl.git
+	branch = develop
+[submodule "vue-for-deckgl"]
+	path = vue-for-deckgl
+	url = git@github.com:MapConductor/vue-for-deckgl.git
+[submodule "js-for-googlemaps"]
+	path = js-for-googlemaps
+	url = git@github.com:MapConductor/js-for-googlemaps.git
+	branch = develop
+[submodule "vue-for-googlemaps"]
+	path = vue-for-googlemaps
+	url = git@github.com:MapConductor/vue-for-googlemaps.git
+[submodule "js-for-here"]
+	path = js-for-here
+	url = git@github.com:MapConductor/js-for-here.git
+	branch = develop
+[submodule "vue-for-here"]
+	path = vue-for-here
+	url = git@github.com:MapConductor/vue-for-here.git
+[submodule "js-for-leaflet"]
+	path = js-for-leaflet
+	url = git@github.com:MapConductor/js-for-leaflet.git
+	branch = develop
+[submodule "vue-for-leaflet"]
+	path = vue-for-leaflet
+	url = git@github.com:MapConductor/vue-for-leaflet.git
+[submodule "js-for-longdo"]
+	path = js-for-longdo
+	url = git@github.com:MapConductor/js-for-longdo.git
+	branch = develop
+[submodule "vue-for-longdo"]
+	path = vue-for-longdo
+	url = git@github.com:MapConductor/vue-for-longdo.git
+[submodule "js-for-mapbox"]
+	path = js-for-mapbox
+	url = git@github.com:MapConductor/js-for-mapbox.git
+	branch = develop
+[submodule "vue-for-mapbox"]
+	path = vue-for-mapbox
+	url = git@github.com:MapConductor/vue-for-mapbox.git
+[submodule "js-for-mapkit"]
+	path = js-for-mapkit
+	url = git@github.com:MapConductor/js-for-mapkit.git
+	branch = develop
+[submodule "vue-for-mapkit"]
+	path = vue-for-mapkit
+	url = git@github.com:MapConductor/vue-for-mapkit.git
+[submodule "js-for-mappls"]
+	path = js-for-mappls
+	url = git@github.com:MapConductor/js-for-mappls.git
+	branch = develop
+[submodule "vue-for-mappls"]
+	path = vue-for-mappls
+	url = git@github.com:MapConductor/vue-for-mappls.git
+[submodule "js-for-maptiler"]
+	path = js-for-maptiler
+	url = git@github.com:MapConductor/js-for-maptiler.git
+	branch = develop
+[submodule "vue-for-maptiler"]
+	path = vue-for-maptiler
+	url = git@github.com:MapConductor/vue-for-maptiler.git
+[submodule "js-for-openlayers"]
+	path = js-for-openlayers
+	url = git@github.com:MapConductor/js-for-openlayers.git
+	branch = develop
+[submodule "vue-for-openlayers"]
+	path = vue-for-openlayers
+	url = git@github.com:MapConductor/vue-for-openlayers.git
+[submodule "js-for-tomtom"]
+	path = js-for-tomtom
+	url = git@github.com:MapConductor/js-for-tomtom.git
+	branch = develop
+[submodule "vue-for-tomtom"]
+	path = vue-for-tomtom
+	url = git@github.com:MapConductor/vue-for-tomtom.git

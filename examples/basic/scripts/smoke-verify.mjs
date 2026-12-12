@@ -1,26 +1,37 @@
 
 
 import { chromium } from 'playwright';
+
+// PROVIDER=<id> picks src/providers/<id>.vue (maplibre if unset); BASE overrides the server.
+const URL_ = `${process.env.BASE ?? 'http://localhost:5174/'}?provider=${process.env.PROVIDER ?? 'maplibre'}`;
 const OUT = process.argv[2] ?? '.';
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
 const errors = [], requests = [];
 page.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') errors.push(`${m.type()}: ${m.text()}`); });
 page.on('pageerror', e => errors.push(`pageerror: ${e.message}`));
-page.on('requestfinished', async r => { const res = await r.response(); requests.push(`${res?.status()} ${r.url()}`); });
+// Some providers put the key in the query string (Mappls' access_token, ...):
+// keep it out of anything this script prints.
+const redact = (url) => url.replace(/([?&](?:access_token|accessToken|api_?key|apikey|key|token|subscription-key)=)[^&]*/gi, '$1<redacted>');
+page.on('requestfinished', async r => { const res = await r.response(); requests.push(`${res?.status()} ${redact(r.url())}`); });
 const log = () => page.locator('[data-testid=log]').innerText();
-const waitLog = (re, t = 20000) => page.waitForFunction(r => new RegExp(r).test(document.querySelector('[data-testid=log]').innerText), re.source, { timeout: t });
+const waitLog = (re, t = 20000) => page.waitForFunction(r => new RegExp(r).test((document.querySelector('[data-testid=log]')?.innerText ?? '')), re.source, { timeout: t });
 const step = async (name, fn) => { try { await fn(); console.log('OK  ', name); } catch (e) { console.log('FAIL', name, '-', e.message.split('\n')[0]); } };
 
-await page.goto('http://localhost:5174/');
+await page.goto(URL_);
 await step('map loaded', () => waitLog(/map loaded/));
 await page.waitForTimeout(3000);
-await step('canvas has size', async () => {
-  const box = await page.locator('.maplibregl-canvas').boundingBox();
-  if (!box || box.width < 100) throw new Error(JSON.stringify(box));
+await step('map surface has size', async () => {
+  // Whatever the engine draws into: a canvas, or (Leaflet, OpenLayers' DOM
+  // renderer) tiles as images. The largest one inside the map area counts.
+  const size = await page.evaluate(() => {
+    const els = [...document.querySelectorAll('.map canvas, .map img')];
+    return Math.max(0, ...els.map(e => { const r = e.getBoundingClientRect(); return r.width * r.height; }));
+  });
+  if (size < 100 * 100) throw new Error(`largest surface ${size}px²`);
 });
-const tiles = () => requests.filter(r => /tile\.openstreetmap\.jp|\.pbf|\.mvt/.test(r));
-console.log('     style/tile requests:', tiles().length, 'non-200:', tiles().filter(r => !r.startsWith('200')).length);
+const failed = requests.filter(r => !/^(2|3)\d\d /.test(r));
+console.log('     requests:', requests.length, 'not 2xx/3xx:', failed.length, failed.slice(0, 3).join(' | '));
 await step('bubble rendered with class', async () => {
   const b = page.locator('.mc-info-bubble.my-bubble');
   await b.waitFor({ timeout: 5000 });
@@ -88,12 +99,15 @@ await step('drop animation overlay appears', async () => {
 });
 
 await step('design change (live, no reload)', async () => {
-  const before = requests.length;
-  await page.selectOption('[data-testid=design]', 'MapTiler Toner (ja)');
+  const options = await page.locator('[data-testid=design] option').allInnerTexts();
+  if (options.length < 2) { console.log('     only one design; skipped'); return; }
+  const before = await page.screenshot();
+  const requestsBefore = requests.length;
+  await page.selectOption('[data-testid=design]', { index: 1 });
   await page.waitForTimeout(3000);
-  const toner = requests.slice(before).filter(r => r.includes('maptiler-toner'));
-  console.log('     toner requests', toner.length);
-  if (toner.length === 0) throw new Error('style not fetched');
+  const after = await page.screenshot();
+  console.log('     design', JSON.stringify(options[1]), 'new requests', requests.length - requestsBefore);
+  if (before.equals(after)) throw new Error('the map looks the same after the design change');
   if (await page.locator('.mc-info-bubble').count() !== 1) throw new Error('bubble lost after design change');
 });
 await page.screenshot({ path: `${OUT}/6-design.png` });

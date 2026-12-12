@@ -7,8 +7,8 @@ and layers across map providers. The counterpart of
 ```
 js-sdk-core/       shared core (same as react-sdk)
 js-sdk-vue/        Vue components and composables (counterpart of js-sdk-react)
-js-for-maplibre/   MapLibre provider core, shared with react-for-maplibre
-vue-for-maplibre/  MapLibre map view for Vue
+js-for-<provider>/   provider core, shared with react-for-<provider>
+vue-for-<provider>/  map view for Vue
 examples/basic/    Vite + Vue example
 ```
 
@@ -21,5 +21,8 @@ npm install
 npm run dev          # builds the packages, then serves examples/basic on :5174
 ```
 
-Only MapLibre is available so far. The plan and progress of the port are in
+Providers: ArcGIS, Azure Maps, Cesium, deck.gl, Google Maps, HERE, Leaflet,
+Longdo Map, Mapbox, MapKit JS, MapLibre, Mappls, MapTiler, OpenLayers and TomTom.
+`examples/basic` has one page per provider (`?provider=<id>`); API keys go in
+`examples/basic/.env` (see `.env.example`). The plan and progress of the port are in
 [VUE_PORT.md](./VUE_PORT.md) (Japanese).

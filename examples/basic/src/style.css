@@ -6,3 +6,8 @@ html, body, #app { margin: 0; height: 100%; font-family: system-ui, sans-serif; 
 .panel .log { font-family: ui-monospace, monospace; font-size: 12px; white-space: pre-wrap; color: #333; }
 .map { flex: 1; position: relative; }
 .my-bubble { font-size: 13px; min-width: 120px; }
+#app { display: flex; flex-direction: column; }
+.providers { display: flex; flex-wrap: wrap; gap: 4px 10px; padding: 6px 12px; border-bottom: 1px solid #ddd; font-size: 13px; }
+.providers a { color: #1565c0; text-decoration: none; }
+.providers a.current { font-weight: bold; color: #000; }
+.layout { flex: 1; min-height: 0; }
