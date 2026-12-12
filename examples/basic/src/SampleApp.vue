@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { computed, defineAsyncComponent, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter, RouterView } from 'vue-router';
 import { getLanguageFromPath } from './samples/i18n';
 import { DEFAULT_SAMPLE_PAGE, getSamplePageDefinition, isKnownSamplePage, type SupportedLanguage } from './samples/sampleRegistry';
@@ -7,11 +7,20 @@ import { getVueSamplePageMetadata } from './samples/vueMetadata';
 import AppHeader from './app/AppHeader.vue';
 import AppNavigation from './app/AppNavigation.vue';
 import SamplePageLayout from './components/SamplePageLayout.vue';
-import SingletonMaps from './SingletonMaps.vue';
 import { parseSamplePath, providerPath, samplePath, type MapProvider } from './app/appRouting';
 
-// The React example's App.tsx + ClientMapRoutes.tsx (no SSR: no crawlable
-// fallback, the routes render directly).
+// The React example's App.tsx + ClientMapRoutes.tsx.
+//
+// Pre-rendering (entry-server.ts) renders the crawlable frame only: header,
+// sidebar and SamplePageLayout (SEO text, the "Loading map…" placeholder,
+// documentation). The maps and the route's page (SingletonMaps + RouterView)
+// are added once mounted — React's `mapsEnabled` / CrawlableRoutes — so the
+// first client render matches the server HTML and hydrates cleanly. The maps
+// are an async component, left out of the server bundle altogether: provider
+// packages touch browser globals when evaluated.
+const SingletonMaps = import.meta.env.SSR
+  ? null
+  : defineAsyncComponent(() => import('./SingletonMaps.vue'));
 
 function updatePageMetadata(page: string, provider: string, language: SupportedLanguage) {
   const metadata = getVueSamplePageMetadata(page, provider, language);
@@ -36,8 +45,12 @@ const showProviderSelector = computed(() => getSamplePageDefinition(parsed.value
 // ClientMapRoutes: the page the layout frames.
 const layoutPage = computed(() => (isKnownSamplePage(parsed.value.page) ? parsed.value.page : DEFAULT_SAMPLE_PAGE));
 
+const mapsEnabled = ref(false);
+onMounted(() => { mapsEnabled.value = true; });
+
 watch([() => parsed.value.providerPath, language, () => parsed.value.page], ([currentProviderPath, currentLanguage, page]) => {
-  updatePageMetadata(page, currentProviderPath, currentLanguage);
+  // The server writes these into the document itself (generate-static.mjs).
+  if (!import.meta.env.SSR) updatePageMetadata(page, currentProviderPath, currentLanguage);
   isMenuOpen.value = false;
 }, { immediate: true });
 
@@ -68,9 +81,11 @@ function switchLanguage(nextLanguage: SupportedLanguage) {
       />
       <main class="map-container">
         <SamplePageLayout :page="layoutPage" :provider="parsed.providerPath" :language="language">
-          <SingletonMaps>
-            <RouterView />
-          </SingletonMaps>
+          <template v-if="mapsEnabled && SingletonMaps" #default>
+            <SingletonMaps>
+              <RouterView />
+            </SingletonMaps>
+          </template>
         </SamplePageLayout>
       </main>
     </div>

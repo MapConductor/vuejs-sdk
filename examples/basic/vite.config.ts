@@ -35,8 +35,15 @@ function mapconductorTileServiceWorker(): Plugin {
   };
 }
 
-export default defineConfig({
-  plugins: [isolateMapLibreRegistry(), vue(), cesiumStaticAssets(), mapconductorTileServiceWorker()],
+export default defineConfig(({ isSsrBuild }) => ({
+  // Same as the React example: the deploy path (VITE_BASE_PATH, '/' by default).
+  base: process.env.VITE_BASE_PATH ?? '/',
+  // The server build (entry-server.ts, for the static pages) ships no assets.
+  plugins: [
+    isolateMapLibreRegistry(),
+    vue(),
+    ...(isSsrBuild ? [] : [cesiumStaticAssets(), mapconductorTileServiceWorker()]),
+  ],
   // Cesium finds its workers and assets through CESIUM_BASE_URL.
   define: { ...cesiumDefine },
   worker: { format: 'es' },
@@ -44,4 +51,7 @@ export default defineConfig({
     dedupe: ['vue', '@mapconductor/js-sdk-core'],
   },
   server: { port: 5174 },
-});
+  // scripts/generate-static.mjs reads the manifest to link the sample app's
+  // stylesheets into the pre-rendered pages.
+  build: { manifest: !isSsrBuild, copyPublicDir: !isSsrBuild },
+}));

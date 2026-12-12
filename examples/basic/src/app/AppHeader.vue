@@ -94,7 +94,8 @@ function selectLanguage(language: SupportedLanguage) {
           data-testid="provider-select"
           @change="event => onProviderChange((event.target as HTMLSelectElement).value as MapProvider)"
         >
-          <option v-for="p in PROVIDERS" :key="p.value" :value="p.value">{{ p.label }}</option>
+          <!-- `selected` too: a pre-rendered page shows its choice before hydration. -->
+          <option v-for="p in PROVIDERS" :key="p.value" :value="p.value" :selected="p.value === (provider ?? 'maplibre')">{{ p.label }}</option>
         </select>
       </label>
       <div v-if="showProviderSelector" class="header-icon-control">
@@ -138,7 +139,7 @@ function selectLanguage(language: SupportedLanguage) {
           data-testid="language-select"
           @change="event => onLanguageChange((event.target as HTMLSelectElement).value as SupportedLanguage)"
         >
-          <option v-for="l in LANGUAGES" :key="l.value" :value="l.value">{{ l.label }}</option>
+          <option v-for="l in LANGUAGES" :key="l.value" :value="l.value" :selected="l.value === language">{{ l.label }}</option>
         </select>
       </label>
       <div class="header-icon-control">

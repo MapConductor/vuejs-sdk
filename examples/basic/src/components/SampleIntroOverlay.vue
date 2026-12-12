@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue';
+import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import type { SupportedLanguage } from '../samples/sampleRegistry';
 import { translate } from '../samples/i18n';
 import { getSampleIntro, hasSeenIntro, markIntroSeen } from '../samples/sampleIntro';
@@ -9,6 +9,10 @@ import { getSampleIntro, hasSeenIntro, markIntroSeen } from '../samples/sampleIn
  * with a translucent scrim and shows a short "how to try this sample" dialog
  * (instruction text plus an optional GIF). Pressing the close button dismisses
  * it and records the page in memory, so it will not reappear until a reload.
+ *
+ * Shown only once mounted (as in the React example): the "seen" record exists
+ * only in the browser, and this keeps the overlay out of the pre-rendered HTML
+ * and the hydration render.
  */
 const props = defineProps<{
   page: string;
@@ -20,8 +24,11 @@ const visible = ref(false);
 const gifOk = ref(true);
 const closeButton = ref<HTMLButtonElement | null>(null);
 
-watch([() => props.page, intro], ([page, current]) => {
-  if (current && !hasSeenIntro(page)) {
+const mounted = ref(false);
+onMounted(() => { mounted.value = true; });
+
+watch([() => props.page, intro, mounted], ([page, current, isMounted]) => {
+  if (isMounted && current && !hasSeenIntro(page)) {
     gifOk.value = true;
     visible.value = true;
   } else {

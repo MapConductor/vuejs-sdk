@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vue-tsc --noEmit && NODE_OPTIONS=--max-old-space-size=6144 vite build",
+    "build": "vue-tsc --noEmit && NODE_OPTIONS=--max-old-space-size=6144 vite build && NODE_OPTIONS=--max-old-space-size=6144 vite build --ssr src/entry-server.ts --outDir dist/server && node scripts/generate-static.mjs",
     "preview": "vite preview --port 4100"
   },
   "dependencies": {
