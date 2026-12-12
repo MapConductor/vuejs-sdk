@@ -37,9 +37,9 @@ vue-for-<sdk>          js-for-<sdk> + Vue の View と composable だけ
 - `react-for-*` の公開 API は変えない。`js-for-*` から re-export して、アプリの import は
   そのまま通るようにする。
 - Vue 側は **`vuejs-sdk` リポジトリ**（react-sdk と兄弟のディレクトリ、npm workspace）に
-  置く（2026-12-12 にユーザーが react-sdk から移した）。`js-sdk-core` / `js-sdk-vue` は submodule。
-  `js-for-maplibre` / `vue-for-maplibre` / `examples/basic` は今は通常ディレクトリで、
-  **リポジトリ作成と submodule 化はユーザーに確認してから**行う。
+  置く（2026-12-12 にユーザーが react-sdk から移した）。GitHub で公開済み（MapConductor/vuejs-sdk、
+  既定 main）。`js-sdk-core` / `js-sdk-vue` / `js-for-maplibre` / `vue-for-maplibre` は submodule、
+  `examples/` は親に直接置く。新しいパッケージのリポジトリ作成はユーザーに確認してから。
 - react-sdk には Vue 関係のものを置かない（ワークスペース登録・api-surface 登録は撤去済み）。
 
 ## Vue 版の対応表（js-sdk-react → js-sdk-vue）
@@ -100,9 +100,12 @@ vue-for-<sdk>          js-for-<sdk> + Vue の View と composable だけ
        開閉、カメラ移動とマーカードラッグへの追従）/ Drop アニメ / デザインのその場切替 /
        クリック各種 / ドラッグ終了。console エラー 0。vue-tsc でテンプレートの prop 型検査も効く。
        検証は `examples/basic/scripts/smoke-*.mjs`（dev サーバ起動中に node で実行）。
-- [ ] 2c. react-for-maplibre を js-for-maplibre を使う形に切り替える。**まだ重複している。**
-       先に js-for-maplibre の置き場所（独立リポジトリにして両 SDK から submodule で参照、等）を
-       決める必要がある。切り替え後は react-sdk で build / api-surface check / smoke。
+- [~] 2c. react-for-maplibre を js-for-maplibre を使う形に切り替えた（2026-12-12、**PR 未マージ**）。
+       MapConductor/react-for-maplibre#47 と MapConductor/react-sdk#117。export 名は 13 → 13 で不変、
+       api-surface 全件通過、smoke OK。js-for-maplibre は独立リポジトリ（既定 develop）で、
+       react-sdk と vuejs-sdk の両方から submodule で参照する。RN 用に `./state`（maplibre-gl を
+       読まない入口）を足した。**マージまでは react-for-maplibre の develop にまだ旧コードが残る。**
+       npm 公開は js-for-maplibre を先に（同時でも可）。
 - [ ] 3. 残り 15 プロバイダへ展開
 - [ ] 4. 拡張パッケージ（marker-clustering → geojson / kml / heatmap → icons → vectortile / pmtiles）
 - [ ] 5. 「当面の重複」を `js-sdk-core` へ移す
@@ -126,4 +129,3 @@ vue-for-<sdk>          js-for-<sdk> + Vue の View と composable だけ
 - `js-sdk-vue` / `vue-for-*` をこのリポジトリ（react-sdk）に置き続けるか、`vue-sdk` を分けるか。
   当面は同じ npm workspace に置く（`js-sdk-core` をワークスペースで共有できるため）。
 - `js-for-*` という名前。
-- `js-for-maplibre` の置き場所（2c の前提）。
