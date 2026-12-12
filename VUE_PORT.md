@@ -105,7 +105,11 @@ vue-for-<sdk>          js-for-<sdk> + Vue の View と composable だけ
        react-for-* と byte 一致（index.ts / state.ts / ViewState 以外）。全プロバイダで smoke を実施:
        arcgis / arcgis-3d / cesium / leaflet / longdo / mapbox / maplibre / mappls / tomtom は全項目 OK。
        残りの FAIL はすべて原因調査済みで移植の誤りではない（下の「既知の問題」）。
-- [ ] 3b. react-for-* 14 本を js-for-* に切り替える（maplibre と同じ手順、PR）。
+- [x] 3b. react-for-* 14 本を js-for-* に切り替え（2026-12-12 マージ済み: 各 react-for-* の PR と react-sdk#118）。
+       export 名は全プロバイダで不変、api-surface 全件通過、RN テスト通過、CI 通過。**これで地図ロジックは
+       js-for-* の 1 か所だけになった。** 以後の修正は js-for-* に入れ、react-sdk と vuejs-sdk の参照先を上げる。
+- [ ] 3c. examples/basic の移植（進行中）: 土台（ルーティング、6 言語、15 プロバイダの地図の使い回し）と
+       拡張に依存しない約 35 ページ。拡張に依存する 10 ページは手順 4 の後。SSR / 静的生成は未着手。
 - [ ] 4. 拡張パッケージ（marker-clustering → geojson / kml / heatmap → icons → vectortile / pmtiles）
 - [ ] 5. 「当面の重複」を `js-sdk-core` へ移す
 - [ ] 6. smoke を Vue サンプルにも広げる、docs サイト（new-design/）に Vue のサンプルを足す
