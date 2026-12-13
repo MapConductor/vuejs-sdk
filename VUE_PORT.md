@@ -159,7 +159,9 @@ vue-for-<sdk>          js-for-<sdk> + Vue の View と composable だけ
   ズームの遷移アニメーションが同じカメラの再送で追い越されて止まっても、`renderState.commit` が走っていた。
   次の再クラスタは「描き終えた計画に収まっている」と判断して何もせず、地図が空のまま残った。
   `updateRenderedMarkers` が最後まで描けたかを返し、追い越されたら commit せず次の再クラスタを強制する。
-  Android の `MarkerClusterStrategy.kt` も無条件で commit しているので同じ穴がある可能性が高い（未着手）。
+  追補（js-marker-clustering#2）: ズームの変わった回が**描く前に**追い越されると、次の回が「ズームは変わって
+  いない」と見て前のズームの広いカバー範囲で省略していた。描き終えた計画のズームが今と同じときだけ省略する。
+  Android（android-marker-clustering#21）・iOS（ios-marker-clustering#12、要求の取りこぼしも修正）も同じ修正を実機で確認済み。
 - **localhost では下地を確認できないキー**: Google Maps（RefererNotAllowedMapError）、Azure Maps（403）、
   MapKit（401。許可オリジンは別ドメイン）。React 版の example も同じ。
 - **smoke の FAIL のうちプロバイダ固有の挙動**: ドラッグ後の慣性（Azure / deck.gl / OpenLayers / HERE）、
