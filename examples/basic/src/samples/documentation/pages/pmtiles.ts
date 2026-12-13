@@ -1,9 +1,9 @@
 import type { SamplePageDoc } from '../types';
 
 const doc: SamplePageDoc = {
-  code: `<MapViewContainer state={mapViewState}>
-  <VectorTileLayer style={style} asBasemap />
-  <PMTilesRasterLayer url={imagery} attribution="USGS" opacity={0.8} />
+  code: `<MapViewContainer :state="mapViewState">
+  <VectorTileLayer :style="style" as-basemap />
+  <PMTilesRasterLayer :url="imagery" attribution="USGS" :opacity="0.8" />
 </MapViewContainer>`,
   state: `// A vector archive is a style source, named the way MapLibre names it.
 const style = {

@@ -1,15 +1,15 @@
 import type { SamplePageDoc } from '../types';
 
 const doc: SamplePageDoc = {
-  code: `<MapViewContainer state={mapViewState}>
-  <Marker state={marker} />
+  code: `<MapViewContainer :state="mapViewState">
+  <Marker :state="marker" />
 </MapViewContainer>`,
   state: `const position = createGeoPoint({ latitude: 35.6812, longitude: 139.7671 });
-const marker = useMemo(() => createMarkerState({
+const marker = createMarkerState({
   position,
   animation: MarkerAnimation.Drop,
   onClick: state => state.animate(MarkerAnimation.Bounce),
-}), []);`,
+});`,
   explanation: {
     en: [
       'Set an initial marker animation and trigger another one through the shared marker state API.',

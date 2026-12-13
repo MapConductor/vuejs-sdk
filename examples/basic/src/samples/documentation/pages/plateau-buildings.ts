@@ -21,23 +21,22 @@ const BUILDINGS = {
   layers: [{ id: 'buildings', type: 'fill', source: 'plateau', 'source-layer': 'bldg',
     paint: { 'fill-color': '#8a8a8a', 'fill-opacity': 0.55 } }],
 };`,
-  state: `const [progress, setProgress] = useState(1);
-const [area, setArea] = useState<GeoJSONFeatureData[]>([]);
-useEffect(() => {
-  fetch(FLOOD_AREA).then(r => r.text()).then(text => setArea(GeoJSONParser.parseFeatures(text)));
-}, []);
-const layerState = useMemo(() => new GeoJSONLayerState({ strokeWidth: 0, strokeColor: 0 }), []);
+  state: `const progress = ref(1);
+const area = shallowRef<GeoJSONFeatureData[]>([]);
+onMounted(() => {
+  fetch(FLOOD_AREA).then(r => r.text()).then(text => { area.value = GeoJSONParser.parseFeatures(text); });
+});
+const layerState = new GeoJSONLayerState({ strokeWidth: 0, strokeColor: 0 });
 // The projection has no arrival times, so the deepest places (the lowest
 // ground) fill first; at progress 1 every place shows its projected depth.
-const water = useMemo(() => area.flatMap(feature => {
-  const depth = RANK_DEPTH[Number(feature.properties.rank)] - (1 - progress) * 6;
+const water = computed(() => area.value.flatMap(feature => {
+  const depth = RANK_DEPTH[Number(feature.properties.rank)] - (1 - progress.value) * 6;
   return depth > 0 ? [{ ...feature, fillColor: depthColour(depth) }] : [];
-}), [area, progress]);`,
-  code: `<input type="range" min={0} max={1} step={0.05} value={progress}
-  onChange={event => setProgress(Number(event.target.value))} />
-<MapViewContainer state={mapViewState}>
-  <VectorTileLayer style={BUILDINGS} />
-  <GeoJSONLayer state={layerState} features={water} />
+}));`,
+  code: `<input v-model.number="progress" type="range" min="0" max="1" step="0.05" />
+<MapViewContainer :state="mapViewState">
+  <VectorTileLayer :style="BUILDINGS" />
+  <GeoJSONLayer :state="layerState" :features="water" />
 </MapViewContainer>`,
   explanation: {
     en: [

@@ -1,16 +1,18 @@
 import type { SamplePageDoc } from '../types';
 
 const doc: SamplePageDoc = {
-  code: `<div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', height: '100%' }}>
-  <div onPointerDown={() => { activeMap.current = 'left'; }}
-    onWheel={() => { activeMap.current = 'left'; }} onFocusCapture={() => { activeMap.current = 'left'; }}>
-    <MapLibreMapView2D state={leftMapState}
-      onCameraMove={camera => syncCamera('left', camera)} />
+  code: `<div style="display: grid; grid-template-columns: 1fr 1fr; height: 100%">
+  <div @pointerdown="activate('left')" @wheel="activate('left')" @focusin="activate('left')">
+    <MapLibreMapView2D
+      :state="leftMapState"
+      @camera-move="camera => syncCamera('left', camera)"
+    />
   </div>
-  <div onPointerDown={() => { activeMap.current = 'right'; }}
-    onWheel={() => { activeMap.current = 'right'; }} onFocusCapture={() => { activeMap.current = 'right'; }}>
-    <LeafletMapView state={rightMapState}
-      onCameraMove={camera => syncCamera('right', camera)} />
+  <div @pointerdown="activate('right')" @wheel="activate('right')" @focusin="activate('right')">
+    <LeafletMapView
+      :state="rightMapState"
+      @camera-move="camera => syncCamera('right', camera)"
+    />
   </div>
 </div>`,
   state: `const leftMapState = useMapLibreViewState({
@@ -22,9 +24,10 @@ const rightMapState = useLeafletMapViewState({
   cameraPosition: initialCamera,
 });
 // Only the map being manipulated forwards camera events. Mirrored events cannot echo.
-const activeMap = useRef<'left' | 'right' | null>(null);
+let activeMap: 'left' | 'right' | null = null;
+const activate = (side: 'left' | 'right') => { activeMap = side; };
 const syncCamera = (source: 'left' | 'right', camera: MapCameraPosition) => {
-  if (activeMap.current !== source) return;
+  if (activeMap !== source) return;
   const targetState = source === 'left' ? rightMapState : leftMapState;
   targetState.moveCameraTo(createMapCameraPosition({ position: camera.position, zoom: camera.zoom }), 0);
 };`,

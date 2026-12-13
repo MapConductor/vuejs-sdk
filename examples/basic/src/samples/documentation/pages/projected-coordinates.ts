@@ -1,23 +1,25 @@
 import type { SamplePageDoc } from '../types';
 
 const doc: SamplePageDoc = {
-  helpers: `function ProjectedValues({ holder, point }: { holder: MapViewHolder<unknown, unknown> | null; point: GeoPoint | null }) {
-  if (!holder || !point) return <p>Tap the map to project the tapped point.</p>;
+  imports: `import type { MapViewHolder } from '@mapconductor/js-sdk-core';`,
+  helpers: `function describeProjection(holder: MapViewHolder<unknown, unknown> | null, point: GeoPoint): string {
+  if (!holder) return 'The map is not ready yet.';
   const projected = holder.toProjectedPoint(point);
   const back = projected ? holder.fromProjectedPoint(projected) : null;
-  return <pre>{JSON.stringify({
+  return JSON.stringify({
     coordinateSystem: holder.coordinateSystem,
     projected,
     back: back?.toUrlValue(6),
-  }, null, 2)}</pre>;
+  }, null, 2);
 }`,
   code: `<MapViewContainer
-  state={mapViewState}
-  onMapClick={point => setTapped(point)}
+  :state="mapViewState"
+  @map-click="point => (tapped = point)"
 />
 
-<ProjectedValues holder={mapViewState.getMapViewHolder()} point={tapped} />`,
-  state: `const [tapped, setTapped] = useState<GeoPoint | null>(null);`,
+<p v-if="!tapped">Tap the map to project the tapped point.</p>
+<pre v-else>{{ describeProjection(mapViewState.getMapViewHolder(), tapped) }}</pre>`,
+  state: `const tapped = shallowRef<GeoPoint | null>(null);`,
   explanation: {
     en: [
       'Convert between latitude/longitude and the coordinate system the map engine lays the map out in. These are not screen coordinates.',

@@ -6,3 +6,4 @@ test-results/
 .env.local
 *.tsbuildinfo
 .env
+.doc-check/

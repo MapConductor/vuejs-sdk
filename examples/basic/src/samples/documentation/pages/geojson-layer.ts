@@ -1,30 +1,30 @@
 import type { SamplePageDoc } from '../types';
 
 const doc: SamplePageDoc = {
-  code: `<MapViewContainer state={mapViewState} onMapClick={handleMapClick}>
-  <GeoJSONLayer state={layerState} features={features} />
-  {selected && (
-    <InfoBubble position={selected.position}>
-      <pre>{JSON.stringify(selected.properties, null, 2)}</pre>
-    </InfoBubble>
-  )}
+  code: `<MapViewContainer :state="mapViewState" @map-click="handleMapClick">
+  <GeoJSONLayer :state="layerState" :features="features" />
+  <InfoBubble v-if="selected" :position="selected.position">
+    <pre>{{ JSON.stringify(selected.properties, null, 2) }}</pre>
+  </InfoBubble>
 </MapViewContainer>`,
-  state: `const features = useMemo(() => GeoJSONParser.parseFeatures(JSON.stringify({
+  state: `const features = GeoJSONParser.parseFeatures(JSON.stringify({
   type: 'FeatureCollection',
   features: [{ type: 'Feature', properties: { name: 'Sample railway' },
     geometry: { type: 'LineString', coordinates: [[139.75, 35.68], [139.77, 35.69], [139.79, 35.68]] },
   }],
-})), []);
-const [selected, setSelected] = useState<{
+}));
+const selected = shallowRef<{
   position: GeoPoint; properties: Record<string, unknown>;
 } | null>(null);
-const layerState = useMemo(() => new GeoJSONLayerState({
+const layerState = new GeoJSONLayerState({
   strokeColor: colorArgb(200, 250, 36, 29),
   strokeWidth: 6,
-  onClick: (feature, position) => setSelected({ position: createGeoPoint(position), properties: feature.properties ?? {} }),
-}), []);
+  onClick: (feature, position) => {
+    selected.value = { position: createGeoPoint(position), properties: feature.properties ?? {} };
+  },
+});
 const handleMapClick = (point: GeoPoint) => {
-  if (!layerState.processClick(point, 10, mapViewState.cameraPosition.zoom)) setSelected(null);
+  if (!layerState.processClick(point, 10, mapViewState.cameraPosition.zoom)) selected.value = null;
 };`,
   explanation: {
     'en': [

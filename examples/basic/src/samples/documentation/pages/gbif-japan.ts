@@ -27,37 +27,36 @@ function colourOf(records: number, max: number) {
   const t = Math.log(Math.max(records, 1)) / Math.log(Math.max(max, 2));
   return colorArgb(190, Math.round(255 - 243 * t), Math.round(255 - 211 * t), Math.round(204 - 72 * t));
 }`,
-  state: `const [year, setYear] = useState(2024);
-const [region, setRegion] = useState<{ bbox: number[]; zoom: number } | null>(null);
-const [cells, setCells] = useState<GeoJSONFeatureData[]>([]);
-const layerState = useMemo(() => new GeoJSONLayerState({}), []);
+  state: `const year = ref(2024);
+const region = shallowRef<{ bbox: number[]; zoom: number } | null>(null);
+const cells = shallowRef<GeoJSONFeatureData[]>([]);
+const layerState = new GeoJSONLayerState({});
 
-useEffect(() => {
-  if (!region) return;
+function handleCameraMoveEnd(camera: MapCameraPosition) {
+  const bounds = camera.visibleRegion?.bounds;
+  if (bounds?.southWest && bounds.northEast) {
+    region.value = {
+      bbox: [bounds.southWest.longitude, bounds.southWest.latitude, bounds.northEast.longitude, bounds.northEast.latitude],
+      zoom: camera.zoom,
+    };
+  }
+}
+
+watch([region, year], ([current, currentYear], _previous, onCleanup) => {
+  if (!current) return;
   const controller = new AbortController();
+  onCleanup(() => controller.abort());
   // About 40 px per cell: geohash 3 for all of Japan, 5 for a prefecture, 7 for a ward.
-  const precision = Math.min(7, Math.max(2, Math.round((region.zoom + 1) / 2.2)));
-  countBirds(region.bbox, precision, year, controller.signal).then(result => {
+  const precision = Math.min(7, Math.max(2, Math.round((current.zoom + 1) / 2.2)));
+  countBirds(current.bbox, precision, currentYear, controller.signal).then(result => {
     const features = GeoJSONParser.parseFeatures(JSON.stringify(result));
     const max = Math.max(1, ...features.map(f => Number(f.properties.records)));
-    setCells(features.map(f => ({ ...f, fillColor: colourOf(Number(f.properties.records), max) })));
+    cells.value = features.map(f => ({ ...f, fillColor: colourOf(Number(f.properties.records), max) }));
   }).catch(() => {});
-  return () => controller.abort();
-}, [region, year]);`,
-  code: `<input type="range" min={1980} max={2025} value={year} onChange={event => setYear(Number(event.target.value))} />
-<MapViewContainer
-  state={mapViewState}
-  onCameraMoveEnd={camera => {
-    const bounds = camera.visibleRegion?.bounds;
-    if (bounds?.southWest && bounds.northEast) {
-      setRegion({
-        bbox: [bounds.southWest.longitude, bounds.southWest.latitude, bounds.northEast.longitude, bounds.northEast.latitude],
-        zoom: camera.zoom,
-      });
-    }
-  }}
->
-  <GeoJSONLayer state={layerState} features={cells} />
+});`,
+  code: `<input v-model.number="year" type="range" min="1980" max="2025" />
+<MapViewContainer :state="mapViewState" @camera-move-end="handleCameraMoveEnd">
+  <GeoJSONLayer :state="layerState" :features="cells" />
 </MapViewContainer>`,
   explanation: {
     en: [

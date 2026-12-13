@@ -1,26 +1,26 @@
 import type { SamplePageDoc } from '../types';
 
 const doc: SamplePageDoc = {
-  code: `<MapViewContainer state={mapViewState}>
-  <Markers states={markers} />
+  code: `<MapViewContainer :state="mapViewState">
+  <Markers :states="markers" />
 </MapViewContainer>`,
   state: `const POSITIONS: MarkerLabelPosition[] = [
   'left top', 'center top', 'right top',
   'left center', 'center center', 'right center',
   'left bottom', 'center bottom', 'right bottom',
 ];
-const positions = useMemo(() => POSITIONS.map((_, index) => createGeoPoint({
+const positions = POSITIONS.map((_, index) => createGeoPoint({
   latitude: 35.69 - Math.floor(index / 3) * 0.01,
   longitude: 139.75 + (index % 3) * 0.02,
-})), []);
-const markers = useMemo(() => POSITIONS.map((labelPosition, index) => createMarkerState({
+}));
+const markers = POSITIONS.map((labelPosition, index) => createMarkerState({
   id: labelPosition,
   position: positions[index],
   icon: new ColorDefaultIcon({
     label: '信州大学',
     labelPosition, // e.g. 'right center' draws the label beside the pin
   }),
-})), [positions]);`,
+}));`,
   explanation: {
     en: [
       'Place a default marker’s label beside, above or below the pin instead of on top of it.',

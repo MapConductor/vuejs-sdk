@@ -1,18 +1,17 @@
 import type { SamplePageDoc } from '../types';
 
 const doc: SamplePageDoc = {
-  state: `const [water, setWater] = useState('#3a7ca5');
-const [hideBuildings, setHideBuildings] = useState(false);
+  state: `const water = ref('#3a7ca5');
+const hideBuildings = ref(false);
 const style = 'https://tiles.versatiles.org/assets/styles/colorful/style.json';
-const rules = useMemo(() => buildStyleRules(r => {
-  r.role(LayerRole.water, { colorFilter: { mix: { color: water, amount: 0.6 } } });
-  r.role(LayerRole.building, { visible: !hideBuildings });
-}), [water, hideBuildings]);`,
-  code: `<label>Water <input type="color" value={water} onChange={e => setWater(e.target.value)} /></label>
-<label><input type="checkbox" checked={hideBuildings}
-  onChange={e => setHideBuildings(e.target.checked)} /> Hide buildings</label>
-<MapViewContainer state={mapViewState}>
-  <VectorTileLayer style={style} rules={rules} />
+const rules = computed(() => buildStyleRules(r => {
+  r.role(LayerRole.water, { colorFilter: { mix: { color: water.value, amount: 0.6 } } });
+  r.role(LayerRole.building, { visible: !hideBuildings.value });
+}));`,
+  code: `<label>Water <input v-model="water" type="color" /></label>
+<label><input v-model="hideBuildings" type="checkbox" /> Hide buildings</label>
+<MapViewContainer :state="mapViewState">
+  <VectorTileLayer :style="style" :rules="rules" />
 </MapViewContainer>`,
   explanation: {
     en: ['buildStyleRules targets layers by their semantic role. Changing the water color or building visibility rebuilds the rules and repaints the vector-tile overlay.'],

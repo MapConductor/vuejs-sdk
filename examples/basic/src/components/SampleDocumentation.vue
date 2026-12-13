@@ -5,7 +5,9 @@ import { getSampleDocumentation } from '../samples/documentation';
 import { translate } from '../samples/i18n';
 import HighlightedCode from './HighlightedCode.vue';
 
-// The code shown is the React example's (samples/documentation is copied as is).
+// The code shown is a complete single-file component for the chosen provider,
+// assembled by samples/documentation and type-checked by
+// scripts/check-doc-snippets.mjs.
 const props = defineProps<{
   page: string;
   provider: string;

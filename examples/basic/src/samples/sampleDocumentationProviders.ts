@@ -1,10 +1,10 @@
 /**
  * Provider registry for the sample documentation snippets.
  *
- * Each map provider is described once, as data, so the code generator (see
- * sampleDocumentation.ts) and the docs component (SampleDocumentation.tsx) can
- * resolve a provider's component, hook, design and imports by lookup instead of
- * a growing switch/ternary chain. Adding a provider is a single entry here.
+ * Each map provider is described once, as data, so the code generator
+ * (documentation/index.ts) can resolve a provider's component, composable,
+ * design and imports by lookup instead of a growing switch/ternary chain.
+ * Adding a provider is a single entry here.
  */
 
 export interface ProviderCode {
@@ -21,19 +21,19 @@ export interface ProviderImport {
 }
 
 interface ProviderDefinition {
-  /** React component that renders the map (e.g. `MapLibreMapView2D`). */
+  /** Vue component that renders the map (e.g. `MapLibreMapView2D`). */
   component: string;
-  /** Extra JSX props on the opening tag (e.g. ` mapId="DEMO_MAP_ID"`). */
+  /** Extra template attributes on the opening tag (e.g. ` map-id="DEMO_MAP_ID"`). */
   openingProps?: string;
-  /** View-state hook (e.g. `useMapLibreViewState`). */
+  /** View-state composable (e.g. `useMapLibreViewState`). */
   hook: string;
   /** Default design expression (e.g. `MapLibreDesign.OsmBrightJa`). */
   design: string;
-  /** Auth/config option lines placed before `mapDesignType` in the hook call. */
+  /** Auth/config option lines placed before `mapDesignType` in the composable call. */
   hookOptions?: readonly string[];
-  /** Extra setup appended after the hook call (e.g. the HERE `platform`). */
+  /** Extra setup appended after the composable call (e.g. the HERE `platform`). */
   extraSetup?: string;
-  /** Host-page setup that cannot be expressed as a React prop. */
+  /** Host-page setup that cannot be expressed as a component prop. */
   prerequisites?: string;
   /** The provider package import used by the snippet. */
   import: ProviderImport;
@@ -44,10 +44,7 @@ const CAMERA_CODE = `const initialCamera = createMapCameraPosition({
   zoom: 12,
 });`;
 
-const HERE_PLATFORM_SETUP = `const platform = useMemo(
-  () => new H.service.Platform({ apikey: 'YOUR_HERE_API_KEY' }),
-  [],
-);`;
+const HERE_PLATFORM_SETUP = `const platform = new H.service.Platform({ apikey: 'YOUR_HERE_API_KEY' });`;
 
 const DEFAULT_PROVIDER = 'maplibre';
 
@@ -57,127 +54,129 @@ const PROVIDER_DEFINITIONS: Record<string, ProviderDefinition> = {
     component: 'MapLibreMapView2D',
     hook: 'useMapLibreViewState',
     design: 'MapLibreDesign.OsmBrightJa',
-    import: { source: '@mapconductor/react-for-maplibre', values: ['MapLibreDesign', 'MapLibreMapView2D', 'useMapLibreViewState'] },
+    import: { source: '@mapconductor/vue-for-maplibre', values: ['MapLibreDesign', 'MapLibreMapView2D', 'useMapLibreViewState'] },
   },
   'maplibre-3d': {
     component: 'MapLibreMapView',
     hook: 'useMapLibreViewState',
     design: 'MapLibreDesign.OsmBrightJa',
-    import: { source: '@mapconductor/react-for-maplibre', values: ['MapLibreDesign', 'MapLibreMapView', 'useMapLibreViewState'] },
+    import: { source: '@mapconductor/vue-for-maplibre', values: ['MapLibreDesign', 'MapLibreMapView', 'useMapLibreViewState'] },
   },
   mapbox: {
     component: 'MapBoxMapView2D',
     hook: 'useMapboxViewState',
     design: 'MapboxDesign.Streets',
     hookOptions: ["accessToken: 'YOUR_MAPBOX_ACCESS_TOKEN'"],
-    import: { source: '@mapconductor/react-for-mapbox', values: ['MapboxDesign', 'MapBoxMapView2D', 'useMapboxViewState'] },
+    import: { source: '@mapconductor/vue-for-mapbox', values: ['MapboxDesign', 'MapBoxMapView2D', 'useMapboxViewState'] },
   },
   'mapbox-3d': {
     component: 'MapBoxMapView',
     hook: 'useMapboxViewState',
     design: 'MapboxDesign.Streets',
     hookOptions: ["accessToken: 'YOUR_MAPBOX_ACCESS_TOKEN'"],
-    import: { source: '@mapconductor/react-for-mapbox', values: ['MapboxDesign', 'MapBoxMapView', 'useMapboxViewState'] },
+    import: { source: '@mapconductor/vue-for-mapbox', values: ['MapboxDesign', 'MapBoxMapView', 'useMapboxViewState'] },
   },
   leaflet: {
     component: 'LeafletMapView',
     hook: 'useLeafletMapViewState',
     design: 'LeafletDesign.OpenStreetMap',
-    import: { source: '@mapconductor/react-for-leaflet', values: ['LeafletDesign', 'LeafletMapView', 'useLeafletMapViewState'] },
+    import: { source: '@mapconductor/vue-for-leaflet', values: ['LeafletDesign', 'LeafletMapView', 'useLeafletMapViewState'] },
   },
   openlayers: {
     component: 'OpenLayersMapView',
     hook: 'useOpenLayersMapViewState',
     design: 'OpenLayersDesign.OpenStreetMap',
-    import: { source: '@mapconductor/react-for-openlayers', values: ['OpenLayersDesign', 'OpenLayersMapView', 'useOpenLayersMapViewState'] },
+    import: { source: '@mapconductor/vue-for-openlayers', values: ['OpenLayersDesign', 'OpenLayersMapView', 'useOpenLayersMapViewState'] },
   },
   'google-maps': {
     component: 'GoogleMapView2D',
-    openingProps: ' mapId="DEMO_MAP_ID"',
+    openingProps: ' map-id="DEMO_MAP_ID"',
     hook: 'useGoogleMapViewState',
     design: 'GoogleMapDesign.Normal',
     hookOptions: ["apiKey: 'YOUR_GOOGLE_MAPS_API_KEY'"],
-    import: { source: '@mapconductor/react-for-googlemaps', values: ['GoogleMapDesign', 'GoogleMapView2D', 'useGoogleMapViewState'] },
+    import: { source: '@mapconductor/vue-for-googlemaps', values: ['GoogleMapDesign', 'GoogleMapView2D', 'useGoogleMapViewState'] },
   },
   'google-maps-3d': {
     component: 'GoogleMapView',
-    openingProps: ' mapId="DEMO_MAP_ID"',
+    openingProps: ' map-id="DEMO_MAP_ID"',
     hook: 'useGoogleMapViewState',
     design: 'GoogleMapDesign.Normal',
     hookOptions: ["apiKey: 'YOUR_GOOGLE_MAPS_API_KEY'"],
-    import: { source: '@mapconductor/react-for-googlemaps', values: ['GoogleMapDesign', 'GoogleMapView', 'useGoogleMapViewState'] },
+    import: { source: '@mapconductor/vue-for-googlemaps', values: ['GoogleMapDesign', 'GoogleMapView', 'useGoogleMapViewState'] },
   },
   arcgis: {
     component: 'ArcGISMapView2D',
     hook: 'useArcGISViewState',
     design: 'ArcGISDesign.Streets',
     hookOptions: ["apiKey: 'YOUR_ARCGIS_API_KEY'"],
-    import: { source: '@mapconductor/react-for-arcgis', values: ['ArcGISDesign', 'ArcGISMapView2D', 'useArcGISViewState'] },
+    import: { source: '@mapconductor/vue-for-arcgis', values: ['ArcGISDesign', 'ArcGISMapView2D', 'useArcGISViewState'] },
   },
   'arcgis-3d': {
     component: 'ArcGISMapView',
     hook: 'useArcGISViewState',
     design: 'ArcGISDesign.Streets',
     hookOptions: ["apiKey: 'YOUR_ARCGIS_API_KEY'"],
-    import: { source: '@mapconductor/react-for-arcgis', values: ['ArcGISDesign', 'ArcGISMapView', 'useArcGISViewState'] },
+    import: { source: '@mapconductor/vue-for-arcgis', values: ['ArcGISDesign', 'ArcGISMapView', 'useArcGISViewState'] },
   },
   cesium: {
     component: 'CesiumMapView',
     hook: 'useCesiumMapViewState',
     design: 'CesiumDesign.Default',
-    import: { source: '@mapconductor/react-for-cesium', values: ['CesiumDesign', 'CesiumMapView', 'useCesiumMapViewState'] },
+    import: { source: '@mapconductor/vue-for-cesium', values: ['CesiumDesign', 'CesiumMapView', 'useCesiumMapViewState'] },
   },
   here: {
     component: 'HereMapView2D',
-    openingProps: ' platform={platform}',
+    openingProps: ' :platform="platform"',
     hook: 'useHereViewState',
     design: 'HereMapDesign.NormalDay',
     extraSetup: HERE_PLATFORM_SETUP,
-    prerequisites: `// Before mounting App, add these tags to index.html:
-// <script src="https://js.api.here.com/v3/3.2.13.0/mapsjs-core.js"></script>
-// <script src="https://js.api.here.com/v3/3.2.13.0/mapsjs-service.js"></script>
-// <script src="https://js.api.here.com/v3/3.2.13.0/mapsjs-ui.js"></script>
-// <script src="https://js.api.here.com/v3/3.2.13.0/mapsjs-mapevents.js"></script>
-// <link rel="stylesheet" href="https://js.api.here.com/v3/3.2.13.0/mapsjs-ui.css" />`,
-    import: { source: '@mapconductor/react-for-here', values: ['HereMapDesign', 'HereMapView2D', 'useHereViewState'] },
+    prerequisites: `<!--
+  Before mounting the app, add these tags to index.html:
+  <script src="https://js.api.here.com/v3/3.2.13.0/mapsjs-core.js"></script>
+  <script src="https://js.api.here.com/v3/3.2.13.0/mapsjs-service.js"></script>
+  <script src="https://js.api.here.com/v3/3.2.13.0/mapsjs-ui.js"></script>
+  <script src="https://js.api.here.com/v3/3.2.13.0/mapsjs-mapevents.js"></script>
+  <link rel="stylesheet" href="https://js.api.here.com/v3/3.2.13.0/mapsjs-ui.css" />
+-->`,
+    import: { source: '@mapconductor/vue-for-here', values: ['HereMapDesign', 'HereMapView2D', 'useHereViewState'] },
   },
   mapkit: {
     component: 'MapKitMapView',
     hook: 'useMapKitViewState',
     design: 'MapKitMapDesign.Standard',
     hookOptions: ["token: 'YOUR_MAPKIT_TOKEN'"],
-    import: { source: '@mapconductor/react-for-mapkit', values: ['MapKitMapDesign', 'MapKitMapView', 'useMapKitViewState'] },
+    import: { source: '@mapconductor/vue-for-mapkit', values: ['MapKitMapDesign', 'MapKitMapView', 'useMapKitViewState'] },
   },
   azuremaps: {
     component: 'AzureMapsMapView',
     hook: 'useAzureMapsViewState',
     design: 'AzureMapsDesign.Road',
     hookOptions: ["subscriptionKey: 'YOUR_AZURE_MAPS_SUBSCRIPTION_KEY'"],
-    import: { source: '@mapconductor/react-for-azuremaps', values: ['AzureMapsDesign', 'AzureMapsMapView', 'useAzureMapsViewState'] },
+    import: { source: '@mapconductor/vue-for-azuremaps', values: ['AzureMapsDesign', 'AzureMapsMapView', 'useAzureMapsViewState'] },
   },
   tomtom: {
     component: 'TomTomMapView2D', hook: 'useTomTomViewState', design: 'TomTomDesign.Standard',
     hookOptions: ["apiKey: 'YOUR_TOMTOM_API_KEY'"],
-    import: { source: '@mapconductor/react-for-tomtom', values: ['TomTomDesign', 'TomTomMapView2D', 'useTomTomViewState'] },
+    import: { source: '@mapconductor/vue-for-tomtom', values: ['TomTomDesign', 'TomTomMapView2D', 'useTomTomViewState'] },
   },
   maptiler: {
     component: 'MapTilerMapView2D', hook: 'useMapTilerViewState', design: 'MapTilerDesign.Streets',
     hookOptions: ["apiKey: 'YOUR_MAPTILER_API_KEY'"],
-    import: { source: '@mapconductor/react-for-maptiler', values: ['MapTilerDesign', 'MapTilerMapView2D', 'useMapTilerViewState'] },
+    import: { source: '@mapconductor/vue-for-maptiler', values: ['MapTilerDesign', 'MapTilerMapView2D', 'useMapTilerViewState'] },
   },
   longdo: {
     component: 'LongdoMapView2D', hook: 'useLongdoViewState', design: 'LongdoDesign.Normal',
     hookOptions: ["apiKey: 'YOUR_LONGDO_API_KEY'"],
-    import: { source: '@mapconductor/react-for-longdo', values: ['LongdoDesign', 'LongdoMapView2D', 'useLongdoViewState'] },
+    import: { source: '@mapconductor/vue-for-longdo', values: ['LongdoDesign', 'LongdoMapView2D', 'useLongdoViewState'] },
   },
   mappls: {
     component: 'MapplsMapView2D', hook: 'useMapplsViewState', design: 'MapplsDesign.Default',
     hookOptions: ["apiKey: 'YOUR_MAPPLS_API_KEY'"],
-    import: { source: '@mapconductor/react-for-mappls', values: ['MapplsDesign', 'MapplsMapView2D', 'useMapplsViewState'] },
+    import: { source: '@mapconductor/vue-for-mappls', values: ['MapplsDesign', 'MapplsMapView2D', 'useMapplsViewState'] },
   },
   deckgl: {
     component: 'DeckGLMapView', hook: 'useDeckGLMapViewState', design: 'DeckGLDesign.Standard',
-    import: { source: '@mapconductor/react-for-deckgl', values: ['DeckGLDesign', 'DeckGLMapView', 'useDeckGLMapViewState'] },
+    import: { source: '@mapconductor/vue-for-deckgl', values: ['DeckGLDesign', 'DeckGLMapView', 'useDeckGLMapViewState'] },
   },
 };
 
@@ -224,7 +223,7 @@ export function providerComponent(provider: string | undefined): string {
   return definitionFor(provider).component;
 }
 
-/** The view-state hook name for a provider (used by the docs prose). */
+/** The view-state composable name for a provider (used by the docs prose). */
 export function providerHook(provider: string | undefined): string {
   return definitionFor(provider).hook;
 }

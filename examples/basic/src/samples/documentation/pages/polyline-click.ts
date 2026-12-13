@@ -2,33 +2,36 @@ import type { SamplePageDoc } from '../types';
 
 const doc: SamplePageDoc = {
   camera: { latitude: 30, longitude: -160, zoom: 2 },
-  code: `<MapViewContainer state={mapViewState}>
-  <Polyline state={polyline} />
-  <Polyline state={straightPolyline} />
-  <Markers states={clickMarkers} />
+  code: `<MapViewContainer :state="mapViewState">
+  <Polyline :state="polyline" />
+  <Polyline :state="straightPolyline" />
+  <Markers :states="clickMarkers" />
 </MapViewContainer>`,
-  state: `const [clickMarkers, setClickMarkers] = useState<MarkerState[]>([]);
-const points = useMemo(() => [
+  state: `const clickMarkers = shallowRef<MarkerState[]>([]);
+const points = [
   createGeoPoint({ latitude: 35.5494, longitude: 139.7798 }),
   createGeoPoint({ latitude: 37.6213, longitude: -122.3790 }),
   createGeoPoint({ latitude: 21.3187, longitude: -157.9225 }),
-], []);
-const polyline = useMemo(() => createPolylineState({
+];
+const polyline = createPolylineState({
   id: 'route', points, geodesic: true, strokeColor: '#ff0000', strokeWidth: 4,
-  onClick: event => setClickMarkers(current => [
-    ...current,
-    createMarkerState({
-      id: \`click-\${current.length}\`,
-      position: event.clicked,
-      animation: MarkerAnimation.Drop,
-      icon: new ColorDefaultIcon({ fillColor: event.state.strokeColor }),
-      clickable: false,
-    }),
-  ]),
-}), [points]);
-const straightPolyline = useMemo(() => polyline.copy({
+  onClick: event => {
+    const current = clickMarkers.value;
+    clickMarkers.value = [
+      ...current,
+      createMarkerState({
+        id: \`click-\${current.length}\`,
+        position: event.clicked,
+        animation: MarkerAnimation.Drop,
+        icon: new ColorDefaultIcon({ fillColor: event.state.strokeColor }),
+        clickable: false,
+      }),
+    ];
+  },
+});
+const straightPolyline = polyline.copy({
   id: 'straight', geodesic: false, strokeColor: '#0000ff',
-}), [polyline]);`,
+});`,
   explanation: {
     en: [
       'Tap the geodesic polyline to drop a marker at the tapped position, and compare it with a straight copy of the same route.',

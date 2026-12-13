@@ -114,8 +114,12 @@ vue-for-<sdk>          js-for-<sdk> + Vue の View と composable だけ
        （`scripts/smoke-app.mjs`、MapLibre / Leaflet / ArcGIS × 32 ページ）は 100/103、落ちた 3 つは
        MapLibre の 3D ページへの切り替えをスクリプトが想定していないだけ（地図は残っていることを別途確認）。
        `?provider=<id>` の確認用ページと smoke-verify / interact / camera-follow はそのまま使える。
-       **未着手**: 拡張に依存する 10 ページ（手順 4 の後）、Hello Map の解説とドキュメント欄のコード例の Vue 化
-       （今は React のまま）。
+       拡張に依存する 10 ページは 4a、Hello Map は 3e で対応済み。
+- [x] 3f. ドキュメント欄のコード例を Vue に（2026-12-13）: 42 ページの `samples/documentation/pages/*` を
+       `<template>` 断片 + `<script setup>` 文に書き換え、`documentation/index.ts` がプロバイダごとの完全な SFC に
+       組み立てる。解説文 6 言語の React 固有の語（useState / useMemo / JSX など）も Vue の語に。
+       `npm run check:docs`（`scripts/check-doc-snippets.mjs`）が生成した SFC を vue-tsc で型検査する
+       （既定は全ページ × MapLibre + 2 ページ × 全プロバイダ、`--all` で 42 × 19 = 798 本）。
 - [x] 3d. SSR / 静的生成（2026-12-13）: `createSSRApp` + `renderToString` で React 版と同じ 4,597 パスを生成
        （パス一覧は diff で一致）。地図はハイドレーション後だけ起動、プロバイダパッケージはサーバ側で読まない。
        `scripts/smoke-ssr.mjs` でハイドレーション不一致が無いことを確認。**デプロイ設定（firebase.json / CI）は未作成**。

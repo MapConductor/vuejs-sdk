@@ -1,28 +1,28 @@
 import type { SamplePageDoc } from '../types';
 
 const doc: SamplePageDoc = {
-  code: `<MapViewContainer state={mapViewState} onMapClick={handleMapClick}>
-  <KMLLayer state={layerState} features={features} />
-  {selected && (
-    <InfoBubble position={selected.position}>
-      <pre>{JSON.stringify(selected.properties, null, 2)}</pre>
-    </InfoBubble>
-  )}
+  code: `<MapViewContainer :state="mapViewState" @map-click="handleMapClick">
+  <KMLLayer :state="layerState" :features="features" />
+  <InfoBubble v-if="selected" :position="selected.position">
+    <pre>{{ JSON.stringify(selected.properties, null, 2) }}</pre>
+  </InfoBubble>
 </MapViewContainer>`,
-  state: `const features = useMemo(() => KMLParser.parse(
+  state: `const features = KMLParser.parse(
   '<kml xmlns="http://www.opengis.net/kml/2.2"><Document><Placemark>' +
   '<name>Sample route</name><LineString><coordinates>' +
   '139.75,35.68 139.77,35.69 139.79,35.68' +
   '</coordinates></LineString></Placemark></Document></kml>',
-), []);
-const [selected, setSelected] = useState<{
+);
+const selected = shallowRef<{
   position: GeoPoint; properties: Record<string, unknown>;
 } | null>(null);
-const layerState = useMemo(() => new KMLLayerState({
-  onClick: (feature, position) => setSelected({ position: createGeoPoint(position), properties: feature.properties ?? {} }),
-}), []);
+const layerState = new KMLLayerState({
+  onClick: (feature, position) => {
+    selected.value = { position: createGeoPoint(position), properties: feature.properties ?? {} };
+  },
+});
 const handleMapClick = (point: GeoPoint) => {
-  if (!layerState.processClick(point, 10, mapViewState.cameraPosition.zoom)) setSelected(null);
+  if (!layerState.processClick(point, 10, mapViewState.cameraPosition.zoom)) selected.value = null;
 };`,
   explanation: {
     'en': [

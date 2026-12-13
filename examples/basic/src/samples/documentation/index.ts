@@ -98,9 +98,12 @@ const DOCUMENTATION: Record<string, SamplePageDoc> = {
   pmtiles,
 };
 
+/** Route ids that have their own documentation (the rest use FALLBACK). */
+export const DOCUMENTED_PAGES: readonly string[] = Object.keys(DOCUMENTATION);
+
 const FALLBACK: SamplePageDoc = {
-  code: `<MapViewContainer state={mapViewState}>
-  {/* MapConductor overlays */}
+  code: `<MapViewContainer :state="mapViewState">
+  <!-- MapConductor overlays -->
 </MapViewContainer>`,
   explanation: {
     en: ['Render provider-independent overlays inside the shared MapConductor map view.'],
@@ -124,7 +127,7 @@ const SECTION_COMMENTS: Record<SupportedLanguage, {
   },
   ja: {
     map: '地図の作成',
-    state: 'データと操作用Stateの準備',
+    state: 'データと操作用の状態の準備',
     render: '地図とオーバーレイの描画',
   },
   'es-419': {
@@ -164,8 +167,16 @@ interface ImportDefinition {
 
 const IMPORT_DEFINITIONS: readonly ImportDefinition[] = [
   {
-    source: 'react',
-    values: ['useEffect', 'useMemo', 'useRef', 'useState'],
+    source: 'vue',
+    values: [
+      'computed',
+      'onBeforeUnmount',
+      'onMounted',
+      'ref',
+      'shallowRef',
+      'watch',
+      'watchEffect',
+    ],
   },
   {
     source: '@mapconductor/js-sdk-core',
@@ -203,7 +214,7 @@ const IMPORT_DEFINITIONS: readonly ImportDefinition[] = [
     ],
   },
   {
-    source: '@mapconductor/js-sdk-react',
+    source: '@mapconductor/js-sdk-vue',
     values: [
       'Circles',
       'Circle',
@@ -213,7 +224,9 @@ const IMPORT_DEFINITIONS: readonly ImportDefinition[] = [
       'Marker',
       'Markers',
       'Polygon',
+      'Polygons',
       'Polyline',
+      'Polylines',
       'RasterLayer',
       'Rectangle',
       'Rectangles',
@@ -224,16 +237,16 @@ const IMPORT_DEFINITIONS: readonly ImportDefinition[] = [
   // adding a provider needs no change here.
   ...PROVIDER_IMPORTS,
   {
-    source: '@mapconductor/react-geojson',
-    values: ['GeoJSONLayer', 'GeoJSONLayerState', 'GeoJSONParser', 'colorArgb'],
+    source: '@mapconductor/vue-geojson',
+    values: ['GeoJSONFeature', 'GeoJSONFeatures', 'GeoJSONLayer', 'GeoJSONLayerState', 'GeoJSONParser', 'colorArgb'],
     types: ['GeoJSONFeatureData'],
   },
   {
-    source: '@mapconductor/react-vectortile',
+    source: '@mapconductor/vue-vectortile',
     values: ['VectorTileLayer'],
   },
   {
-    source: '@mapconductor/react-pmtiles',
+    source: '@mapconductor/vue-pmtiles',
     values: ['PMTilesRasterLayer'],
   },
   {
@@ -241,16 +254,16 @@ const IMPORT_DEFINITIONS: readonly ImportDefinition[] = [
     values: ['buildStyleRules', 'LayerRole'],
   },
   {
-    source: '@mapconductor/react-kml',
-    values: ['KMLLayer', 'KMLLayerState', 'KMLParser', 'KMLLoader'],
+    source: '@mapconductor/vue-kml',
+    values: ['KMLFeature', 'KMLFeatures', 'KMLLayer', 'KMLLayerState', 'KMLParser', 'KMLLoader'],
     types: ['KMLFeatureData'],
   },
   {
-    source: '@mapconductor/react-heatmap',
+    source: '@mapconductor/vue-heatmap',
     values: ['HeatmapOverlay', 'HeatmapPointState', 'HeatmapPoints'],
   },
   {
-    source: '@mapconductor/react-marker-clustering',
+    source: '@mapconductor/vue-marker-clustering',
     values: ['MarkerClusterGroup'],
     types: ['MarkerCluster'],
   },
@@ -258,7 +271,10 @@ const IMPORT_DEFINITIONS: readonly ImportDefinition[] = [
 
 function usesIdentifier(code: string, identifier: string): boolean {
   // Names in comments and data (e.g. GeoJSON's type: 'Polygon') are not imports.
-  const source = code.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*|'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|`(?:\\.|[^`\\])*`/g, '');
+  // Template attribute values are double-quoted but hold expressions
+  // (:state="markers"), so double quotes are kept and only their contents are
+  // searched like code.
+  const source = code.replace(/<!--[\s\S]*?-->|\/\*[\s\S]*?\*\/|\/\/[^\n]*|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`/g, '');
   return new RegExp(`\\b${identifier}\\b`).test(source);
 }
 
@@ -285,7 +301,7 @@ function importCode(code: string): string {
   }
   for (const definition of PROVIDER_IMPORTS) {
     if (['maplibre', 'mapbox', 'leaflet', 'openlayers', 'maptiler', 'azuremaps', 'cesium']
-      .some(name => definition.source === `@mapconductor/react-for-${name}`)
+      .some(name => definition.source === `@mapconductor/vue-for-${name}`)
       && definition.values.some(name => usesIdentifier(code, name))) {
       imports.push(`import '${definition.source}/style.css';`);
     }
@@ -293,6 +309,16 @@ function importCode(code: string): string {
   return imports.join('\n');
 }
 
+function indent(code: string, spaces: number): string {
+  const pad = ' '.repeat(spaces);
+  return code.split('\n').map(line => line ? `${pad}${line}` : '').join('\n');
+}
+
+/**
+ * Assemble one page's documentation into a complete single-file component for
+ * the chosen provider: `<script setup>` with the imports, the map's view state
+ * and the page's own state, then the `<template>` that renders it.
+ */
 export function getSampleDocumentation(
   page: string | undefined,
   providerName?: string,
@@ -304,25 +330,26 @@ export function getSampleDocumentation(
     ? initialCameraCode(documentation.camera)
     : provider.stateSetup;
   const comments = SECTION_COMMENTS[language];
-  const stateSection = documentation.state
-    ? [`// (2) ${comments.state}`, adaptProviderView(documentation.state, provider)].join('\n')
-    : '';
-  const body = [
-    `// (1) ${comments.map}`,
-    providerSetup,
-    stateSection,
-    `// (${documentation.state ? 3 : 2}) ${comments.render}`,
-    `return (\n  <div style={{ height: 500, position: 'relative', display: 'flex', flexDirection: 'column' }}>\n${adaptProviderView(documentation.code, provider).split('\n').map(line => `    ${line}`).join('\n')}\n  </div>\n);`,
-  ].filter(Boolean).join('\n\n');
-  const mainCode = [
-    page === 'camera-sync' ? undefined : provider.prerequisites,
+  const script = [
     documentation.helpers,
-    `export default function App() {\n${body.split('\n').map(line => line ? `  ${line}` : '').join('\n')}\n}`,
+    `// (1) ${comments.map}\n${providerSetup}`,
+    documentation.state
+      ? `// (2) ${comments.state}\n${adaptProviderView(documentation.state, provider)}`
+      : undefined,
   ].filter(Boolean).join('\n\n');
-  return {
-    ...documentation,
-    code: [importCode(mainCode), mainCode]
-      .filter(Boolean)
-      .join('\n\n'),
-  };
+  const template = [
+    `<!-- (${documentation.state ? 3 : 2}) ${comments.render} -->`,
+    '<div style="height: 500px; position: relative; display: flex; flex-direction: column">',
+    indent(adaptProviderView(documentation.code, provider), 2),
+    '</div>',
+  ].join('\n');
+  const imports = [importCode(`${script}\n${template}`), documentation.imports]
+    .filter(Boolean)
+    .join('\n');
+  const sfc = [
+    page === 'camera-sync' ? undefined : provider.prerequisites,
+    `<script setup lang="ts">\n${[imports, script].filter(Boolean).join('\n\n')}\n</script>`,
+    `<template>\n${indent(template, 2)}\n</template>`,
+  ].filter(Boolean).join('\n\n');
+  return { ...documentation, code: sfc };
 }

@@ -1,20 +1,23 @@
 import type { SamplePageDoc } from '../types';
 
 const doc: SamplePageDoc = {
-  state: `const [enabled, setEnabled] = useState(true);
-const restriction = useMemo(() => ({
+  state: `const enabled = ref(true);
+const restriction = {
   bounds: createGeoRectBounds({
     southWest: createGeoPoint({ latitude: 35.63, longitude: 139.70 }),
     northEast: createGeoPoint({ latitude: 35.75, longitude: 139.85 }),
   }),
   minZoom: 12, maxZoom: 16,
-}), []);`,
-  code: `<label><input type="checkbox" checked={enabled}
-  onChange={event => setEnabled(event.target.checked)} /> Restrict camera</label>
-<button onClick={() => mapViewState.moveCameraTo(createMapCameraPosition({
+};
+const outsideCamera = createMapCameraPosition({
   position: createGeoPoint({ latitude: 34.69, longitude: 135.50 }), zoom: 8,
-}), 0)}>Request an outside position</button>
-<MapViewContainer state={mapViewState} cameraRestriction={enabled ? restriction : null} />`,
+});`,
+  code: `<label><input v-model="enabled" type="checkbox"> Restrict camera</label>
+<button @click="mapViewState.moveCameraTo(outsideCamera, 0)">Request an outside position</button>
+<MapViewContainer
+  :state="mapViewState"
+  :camera-restriction="enabled ? restriction : null"
+/>`,
   explanation: {
     en: ['cameraRestriction limits the camera position and zoom. Toggle the restriction and request a position outside Tokyo to compare the behavior. Providers may reject the move or clamp it to the permitted range.'],
     ja: ['cameraRestriction で移動可能な範囲とズームの上下限を指定します。制限の有無を切り替え、範囲外への移動を試せます。プロバイダーによって、移動を拒否するか、許可範囲へ補正します。'],

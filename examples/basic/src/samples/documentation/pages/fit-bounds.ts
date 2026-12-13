@@ -1,11 +1,11 @@
 import type { SamplePageDoc } from '../types';
 
 const doc: SamplePageDoc = {
-  state: `const bounds = useMemo(() => createGeoRectBounds({
+  state: `const bounds = createGeoRectBounds({
   southWest: createGeoPoint({ latitude: 35.66, longitude: 139.74 }),
   northEast: createGeoPoint({ latitude: 35.70, longitude: 139.80 }),
-}), []);
-const marker = useMemo(() => createMarkerState({
+});
+const marker = createMarkerState({
   position: createGeoPoint({ latitude: 35.68, longitude: 139.76 }),
   draggable: true,
   onDragStart: state => {
@@ -16,10 +16,10 @@ const marker = useMemo(() => createMarkerState({
     bounds.extend(state.position);
     mapViewState.fitBounds(bounds, 40);
   },
-}), [bounds, mapViewState]);`,
-  code: `<button onClick={() => mapViewState.fitBounds(bounds, 40)}>Fit bounds</button>
-<MapViewContainer state={mapViewState}>
-  <Marker state={marker} />
+});`,
+  code: `<button @click="mapViewState.fitBounds(bounds, 40)">Fit bounds</button>
+<MapViewContainer :state="mapViewState">
+  <Marker :state="marker" />
 </MapViewContainer>`,
   explanation: {
     en: ['fitBounds adjusts the camera to a geographic rectangle with 40 pixels of padding. Drag the marker to fit the rectangle between its start and end positions.'],

@@ -1,36 +1,33 @@
 import type { SamplePageDoc } from '../types';
 
 const doc: SamplePageDoc = {
-  code: `<MapViewContainer state={mapViewState}>
-  <Rectangles states={grid} />
-  <Rectangle state={area} />
-  <Markers states={corners} />
+  code: `<MapViewContainer :state="mapViewState">
+  <Rectangles :states="grid" />
+  <Rectangle :state="area" />
+  <Markers :states="corners" />
 </MapViewContainer>`,
   state: `const at = (latitude: number, longitude: number) => createGeoPoint({ latitude, longitude });
 const span = (a: GeoPoint, b: GeoPoint) => createGeoRectBounds({
   southWest: at(Math.min(a.latitude, b.latitude), Math.min(a.longitude, b.longitude)),
   northEast: at(Math.max(a.latitude, b.latitude), Math.max(a.longitude, b.longitude)),
 });
-const area = useMemo(() => createRectangleState({
+const area = createRectangleState({
   id: 'area',
   bounds: span(at(35.6745, 139.7580), at(35.6855, 139.7720)),
   strokeColor: '#ea580c',
   strokeWidth: 3,
   fillColor: 'rgba(234, 88, 12, 0.2)',
-}), []);
-const corners = useMemo(() => {
-  const markers: MarkerState[] = [];
-  const moved = (dragged: MarkerState) => {
-    const other = markers.find(marker => marker !== dragged);
-    if (other) area.bounds = span(dragged.position, other.position);
-  };
-  markers.push(
-    createMarkerState({ id: 'sw', position: at(35.6745, 139.7580), draggable: true, onDrag: moved }),
-    createMarkerState({ id: 'ne', position: at(35.6855, 139.7720), draggable: true, onDrag: moved }),
-  );
-  return markers;
-}, [area]);
-const grid = useMemo(() => Array.from({ length: 100 }, (_, i) => {
+});
+const corners: MarkerState[] = [];
+const moved = (dragged: MarkerState) => {
+  const other = corners.find(marker => marker !== dragged);
+  if (other) area.bounds = span(dragged.position, other.position);
+};
+corners.push(
+  createMarkerState({ id: 'sw', position: at(35.6745, 139.7580), draggable: true, onDrag: moved }),
+  createMarkerState({ id: 'ne', position: at(35.6855, 139.7720), draggable: true, onDrag: moved }),
+);
+const grid = Array.from({ length: 100 }, (_, i) => {
   const south = 35.67 + Math.floor(i / 10) * 0.0012;
   const west = 139.776 + (i % 10) * 0.0012;
   return createRectangleState({
@@ -42,7 +39,7 @@ const grid = useMemo(() => Array.from({ length: 100 }, (_, i) => {
       event.state.fillColor = on ? 'rgba(37, 99, 235, 0.2)' : 'rgba(37, 99, 235, 0.8)';
     },
   });
-}), []);`,
+});`,
   camera: { latitude: 35.6812, longitude: 139.7671, zoom: 14 },
   explanation: {
     en: [
