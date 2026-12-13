@@ -28,6 +28,10 @@ import polygon from './pages/polygon';
 import polygonClick from './pages/polygon-click';
 import polygonGeodesic from './pages/polygon-geodesic';
 import polygonHole from './pages/polygon-hole';
+import polygons from './pages/polygons';
+import bostonBuildings from './pages/boston-buildings';
+import bostonRoads from './pages/boston-roads';
+import bostonTrees from './pages/boston-trees';
 import rectangle from './pages/rectangle';
 import groundImage from './pages/ground-image';
 import rasterLayer from './pages/raster-layer';
@@ -75,6 +79,10 @@ const DOCUMENTATION: Record<string, SamplePageDoc> = {
   'polygon-click': polygonClick,
   'polygon-geodesic': polygonGeodesic,
   'polygon-hole': polygonHole,
+  polygons,
+  'boston-buildings': bostonBuildings,
+  'boston-roads': bostonRoads,
+  'boston-trees': bostonTrees,
   rectangle,
   'ground-image': groundImage,
   'raster-layer': rasterLayer,
@@ -188,6 +196,7 @@ const IMPORT_DEFINITIONS: readonly ImportDefinition[] = [
       'MarkerAnimation',
       'CircleTilingOptions',
       'MarkerTilingOptions',
+      'PolylineTilingOptions',
       'PolygonManager',
       'RasterLayerSource',
       'Spherical',
@@ -210,6 +219,7 @@ const IMPORT_DEFINITIONS: readonly ImportDefinition[] = [
       'MapViewStateInterface',
       'MarkerLabelPosition',
       'MarkerState',
+      'PolygonState',
       'VisibleRegion',
     ],
   },
