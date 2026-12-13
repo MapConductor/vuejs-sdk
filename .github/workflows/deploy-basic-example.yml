@@ -5,7 +5,7 @@ name: Deploy basic example
 # The same flow as react-sdk's deploy-basic-example.yml.
 #
 # Required repository secrets:
-#   FIREBASE_SERVICE_ACCOUNT         - JSON key of a service account for the
+#   FIREBASE_SERVICE_ACCOUNT_MAPCONDUCTOR - JSON key of a service account for the
 #                                      `mapconductor` Firebase project with the
 #                                      "Firebase Hosting Admin" role
 #   VITE_GOOGLE_MAPS_API_KEY         - Google Maps JavaScript API key
@@ -95,7 +95,7 @@ jobs:
       - name: Deploy to Firebase Hosting
         uses: FirebaseExtended/action-hosting-deploy@v0
         with:
-          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_MAPCONDUCTOR }}
           projectId: mapconductor
           channelId: live
           entryPoint: examples/basic
