@@ -76,13 +76,13 @@ vue-for-<sdk>          js-for-<sdk> + Vue の View と composable だけ
   `toRaw` してからコレクタへ渡すが、アプリ側でも避けること。
 - null を返すコンポーネントは `inheritAttrs: false`。
 
-## 当面の重複（後で core へ移す）
+## フレームワーク非依存の部品は js-sdk-core
 
-以下は React / Vue で同一のフレームワーク非依存コード。今は `js-sdk-vue` にコピーしてある。
-`js-sdk-react` の挙動を変えないため最初の段では触らず、両方が揃った後で `js-sdk-core` へ移す。
-
-- `OwnedOverlays`、`AddProgressTracker`、`MarkerAnimationStore`、`MapViewScope`（クラス部分）、
-  `infoBubbleStyles`、各 `syncXxxState`
+`OwnedOverlays`、`AddProgressTracker`、`MarkerAnimationStore`、`MapViewScope`（クラス部分）、
+`infoBubbleStyles`、`boundsRing`、各 `syncXxxState`、吹き出しの配置（`infoBubbleOffset`）、
+`polygonOf`、`resolveMapAttributions` は `js-sdk-core` にある（2026-12-19、js-sdk-core#69・
+js-sdk-vue#2、MapConductor/parity の段 2a）。`js-sdk-vue` に写さないこと。React と違うのは
+`MapViewScope` / `InfoBubbleEntry` の吹き出しの中身の型だけ。
 
 ## 進捗
 
@@ -134,7 +134,7 @@ vue-for-<sdk>          js-for-<sdk> + Vue の View と composable だけ
 - [x] 4c. core が移動中もカメラ変化をオーバーレイのコントローラへ配る（2026-12-13 マージ済み: js-sdk-core#61、
        react-sdk#121）。android-sdk の `notifyMapCameraPosition` と同じ。vue-heatmap の回避策は削除。
 - [x] 3e. Hello Map を Vue 向けに書き換え（6 言語、コード例は SFC として型検査済み）。
-- [ ] 5. 「当面の重複」を `js-sdk-core` へ移す
+- [x] 5. 「当面の重複」を `js-sdk-core` へ移す（2026-12-19、js-sdk-core#69・js-sdk-vue#2）
 - [ ] 6. smoke を Vue サンプルにも広げる、docs サイト（new-design/）に Vue のサンプルを足す
 
 ## vue-for-* のビューの作り（vue-for-maplibre で確定）
