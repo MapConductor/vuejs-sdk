@@ -30,9 +30,9 @@ name: Deploy basic example
 # The VITE_* values are embedded into the static bundle at build time.
 
 on:
-  push:
-    branches:
-      - main
+  # push:
+  #   branches:
+  #     - main
   workflow_dispatch:
 
 permissions:
