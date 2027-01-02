@@ -122,7 +122,7 @@ js-sdk-vue#2、MapConductor/parity の段 2a）。`js-sdk-vue` に写さない�
        （既定は全ページ × MapLibre + 2 ページ × 全プロバイダ、`--all` で 42 × 19 = 798 本）。
 - [x] 3d. SSR / 静的生成（2026-12-13）: `createSSRApp` + `renderToString` で React 版と同じ 4,597 パスを生成
        （パス一覧は diff で一致）。地図はハイドレーション後だけ起動、プロバイダパッケージはサーバ側で読まない。
-       `scripts/smoke-ssr.mjs` でハイドレーション不一致が無いことを確認。**デプロイ設定（firebase.json / CI）は未作成**。
+       `scripts/smoke-ssr.mjs` でハイドレーション不一致が無いことを確認。**デプロイ設定は無い**（Firebase Hosting 用の firebase.json / CI は 2027-01-02 に削除）。
        `vite preview` は事前生成ページを配信しない（SPA フォールバック）ので、確認は cleanUrls 相当の静的サーバで行う。
 - [x] 4a. 拡張パッケージの Vue 側（2026-12-13）: js-geojson / js-kml / js-heatmap / js-marker-clustering /
        js-vectortile / js-pmtiles（React 部分以外を byte 一致で移動）と vue-* 6 本、アイコンは js-icons /
